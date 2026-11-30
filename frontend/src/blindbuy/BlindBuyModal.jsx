@@ -1,16 +1,33 @@
 import { Alert, Button, Group, Modal, Skeleton, Stack, Text } from '@mantine/core'
-import { formatPerfume, getBlindBuyView, getConfidenceNote } from './blindBuyTexts.js'
+import { formatPerfume, getBlindBuyView, getConfidenceNote, getReasonLines } from './blindBuyTexts.js'
 import { useBlindBuyCheck } from './useBlindBuyCheck.js'
 
 function CheckResult({ check }) {
   const view = getBlindBuyView(check)
   const confidenceNote = getConfidenceNote(check.confidence)
+  const reasonLines = getReasonLines(check.reasons)
 
   return (
     <Stack gap="sm">
       <Alert color={view.color} title={view.title}>
         {view.message}
       </Alert>
+
+      {reasonLines.length > 0 && (
+        <Stack gap={4}>
+          <Text size="sm" fw={600}>
+            Dlaczego tak oceniamy
+          </Text>
+          {reasonLines.map((line) => (
+            <Group key={line.key} gap="xs" align="flex-start" wrap="nowrap">
+              <Text size="sm" fw={700} c={line.tone === 'good' ? 'green' : 'orange'}>
+                {line.tone === 'good' ? '✓' : '!'}
+              </Text>
+              <Text size="sm">{line.text}</Text>
+            </Group>
+          ))}
+        </Stack>
+      )}
 
       {confidenceNote && <Text size="sm">Pewność oceny: {confidenceNote}.</Text>}
       {check.capped && (

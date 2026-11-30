@@ -35,6 +35,52 @@ export function getBlindBuyView(check) {
   }
 }
 
+const GENDER_NOTES = {
+  women: { adjective: 'kobiece', genitive: 'kobiecych' },
+  men: { adjective: 'męskie', genitive: 'męskich' },
+}
+
+function accordLabel(accord) {
+  return accord.namePl ?? accord.name
+}
+
+export function getReasonLines(reasons) {
+  if (!reasons) {
+    return []
+  }
+  const lines = []
+  const { known, unfamiliar } = reasons.accords
+
+  if (known.length > 0) {
+    const list = known.map((accord) => `${accordLabel(accord)} (${accord.likedCount})`).join(', ')
+    lines.push({
+      key: 'known-accords',
+      tone: 'good',
+      text: `Wyraźne akordy, które lubisz (w ilu Twoich Lubianych występują): ${list}.`,
+    })
+  }
+  if (unfamiliar.length > 0) {
+    const list = unfamiliar.map(accordLabel).join(', ')
+    lines.push({
+      key: 'unfamiliar-accords',
+      tone: 'warn',
+      text: `Akordy nowe dla Ciebie (nie ma ich w żadnych Twoich Lubianych): ${list}.`,
+    })
+  }
+  if (reasons.gender) {
+    const { candidateGender, sameGenderCount, likedTotal } = reasons.gender
+    const note = GENDER_NOTES[candidateGender]
+    if (note) {
+      lines.push({
+        key: 'gender',
+        tone: 'warn',
+        text: `To perfumy ${note.adjective}, a wśród Twoich Lubianych ${note.genitive} jest ${sameGenderCount} z ${likedTotal}.`,
+      })
+    }
+  }
+  return lines
+}
+
 export function getConfidenceNote(confidence) {
   return CONFIDENCE_NOTES[confidence] ?? null
 }
