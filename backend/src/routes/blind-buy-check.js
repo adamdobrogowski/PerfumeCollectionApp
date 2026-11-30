@@ -9,12 +9,13 @@ const { loadLikes } = require('../recommendation/shared/liked-loader');
 const { loadOpinion } = require('../recommendation/blind-buy-guard/shelf-opinion-loader');
 const { loadPerfumeBrief } = require('../recommendation/shared/perfume-brief-loader');
 const { findSimilarDisliked } = require('../recommendation/blind-buy-guard/dislikes-loader');
+const { loadCandidateAccords, loadLikedGenders } = require('../recommendation/blind-buy-guard/reasons-loader');
+const { buildReasons } = require('../recommendation/blind-buy-guard/reasons');
 const { indexLikes } = require('../recommendation/shared/centres');
 const { assessCandidate } = require('../recommendation/blind-buy-guard/blind-buy-guard');
 const router = express.Router();
 
-// Blind Buy Guard: ocena perfum przed dodaniem do listy zyczen. Router jest montowany na /api/v1/perfumes
-// obok routera katalogu, wiec autoryzacja jest przy samej trasie, a nie przez router.use.
+
 router.get('/:perfumeId/blind-buy-check', requireAuth, async (req, res) => {
     const perfumeId = parsePerfumeId(req.params.perfumeId);
     if (perfumeId === null) {
@@ -27,15 +28,16 @@ router.get('/:perfumeId/blind-buy-check', requireAuth, async (req, res) => {
         if (!candidate) {
             return res.status(404).json({ status: 'error', message: 'Nie znaleziono perfum.' });
         }
-        // Nielubianych perfum nie mozna dodac do listy zyczen (ograniczenie w bazie), wiec Blind Buy Guard nie ma sensu.
         if (opinion === 'disliked') {
             return res.status(409).json({ status: 'error', message: 'Nielubianych perfum nie można dodać do listy życzeń.' });
         }
 
-        const [{ subfamilies }, likes, dislikes] = await Promise.all([
+        const [{ subfamilies }, likes, dislikes, accords, likedGenders] = await Promise.all([
             getClusters(),
             loadLikes(userId),
             findSimilarDisliked(userId, candidate.vector, VERY_CLOSE_COSINE),
+            loadCandidateAccords(userId, perfumeId),
+            loadLikedGenders(userId),
         ]);
         const result = await assessCandidate({
             candidate,
@@ -54,6 +56,10 @@ router.get('/:perfumeId/blind-buy-check', requireAuth, async (req, res) => {
             subfamily: result.subfamily,
             dislikeWarning: dislikes.map(({ perfumeId: id, name, brand }) => ({ id, name, brand })),
             capped: result.capped,
+            reasons:
+                result.state === 'already_liked'
+                    ? null
+                    : buildReasons({ accords, candidateGender: candidate.gender, likedGenders }),
         });
     } catch (err) {
         console.error('Błąd Blind Buy Guard:', err.message);

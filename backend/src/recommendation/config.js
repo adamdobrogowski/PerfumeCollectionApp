@@ -8,6 +8,19 @@ const VERY_CLOSE_COSINE = 0.9015;
 // o mniej niz ta wartosc, sa "graniczne" i licza sie do obu podrodzin.
 const BORDERLINE_MARGIN = 0.03;
 
+// Blind Buy Guard, powody oceny: akordy do rangi REASONS_ACCORD_MAX_RANK uznajemy za wyrazne; akord jest "znany",
+// gdy ma go wyrazny co najmniej REASONS_ACCORD_KNOWN_MIN_LIKED Lubianych uzytkownika, a "nowy", gdy nie ma go zaden.
+// Pokazujemy najwyzej REASONS_MAX_ACCORDS akordow z kazdej grupy.
+const REASONS_ACCORD_MAX_RANK = 3;
+const REASONS_ACCORD_KNOWN_MIN_LIKED = 2;
+const REASONS_MAX_ACCORDS = 3;
+
+// Blind Buy Guard, powody oceny: informacja o plci perfum pojawia sie, gdy uzytkownik ma co najmniej
+// REASONS_GENDER_MIN_LIKED Lubianych, a perfum tej samej plci co kandydat jest wsrod nich nie wiecej niz
+// REASONS_GENDER_MAX_SHARE (unisex nie wywoluje informacji). Nie zmienia poziomu ryzyka.
+const REASONS_GENDER_MIN_LIKED = 5;
+const REASONS_GENDER_MAX_SHARE = 0.2;
+
 // Odkrywanie AI: najwyzej tyle sekcji (po jednej na centrum zainteresowania) i tyle perfum w sekcji.
 const DISCOVER_MAX_SECTIONS = 6;
 const DISCOVER_PER_SECTION = 30;
@@ -51,6 +64,11 @@ module.exports = {
     MIN_LIKED_FOR_RELIABLE_CENTRE,
     VERY_CLOSE_COSINE,
     BORDERLINE_MARGIN,
+    REASONS_ACCORD_MAX_RANK,
+    REASONS_ACCORD_KNOWN_MIN_LIKED,
+    REASONS_MAX_ACCORDS,
+    REASONS_GENDER_MIN_LIKED,
+    REASONS_GENDER_MAX_SHARE,
     DISCOVER_MAX_SECTIONS,
     DISCOVER_PER_SECTION,
     DISCOVER_OVERFETCH_FACTOR,
