@@ -1,6 +1,7 @@
 import { Alert, Button, Container, Group, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { Link, useSearchParams } from 'react-router'
 import ShelfRow from '../shelf/ShelfRow.jsx'
+import ShelfStatsPanel from '../stats/ShelfStatsPanel.jsx'
 import { SHELF_VIEWS, selectSectionItems } from '../shelf/shelfViews.js'
 import { useShelf } from '../shelf/useShelf.js'
 
@@ -52,6 +53,7 @@ function ShelfPage() {
   } else {
     content = (
       <Stack gap="lg">
+        <ShelfStatsPanel />
         <SegmentedControl value={viewId} onChange={handleViewChange} data={VIEW_OPTIONS} w="fit-content" />
         {SHELF_VIEWS[viewId].sections.map((section) => {
           const items = selectSectionItems(data.items, section)
