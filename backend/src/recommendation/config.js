@@ -57,8 +57,12 @@ const MATCH_ACCORD_MAX_RANK = { dominant: 1, clear: 3, background: 5 };
 // Poziom "bardzo bliski zamiennik" to VERY_CLOSE_COSINE (wyzej w tym pliku).
 const MATCH_PAGE_SIZE = 20;
 const MATCH_CLOSE_COSINE = 0.842;
-// Ponizej tej wartosci perfumy nie sa pokazywane w ogole.
-const MATCH_MIN_COSINE = 0.8;
+// Dolna granica poziomu "podobny kierunek" (p50 rozkladu najblizszych sasiadow z innej marki).
+const MATCH_SIMILAR_COSINE = 0.8;
+// Ponizej tej wartosci perfumy nie sa pokazywane w ogole. Miedzy MATCH_MIN_COSINE a MATCH_SIMILAR_COSINE
+// wynik ma poziom "loose" (luzne podobienstwo). Wartosc wybrana z pomiaru na probie 200 perfum:
+// przy 0,70 okolo 85% perfum ma co najmniej jeden zamiennik z innej marki (przy 0,80 tylko okolo 42%).
+const MATCH_MIN_COSINE = 0.7;
 
 module.exports = {
     MIN_LIKED_FOR_RELIABLE_CENTRE,
@@ -85,5 +89,6 @@ module.exports = {
     MATCH_ACCORD_MAX_RANK,
     MATCH_PAGE_SIZE,
     MATCH_CLOSE_COSINE,
+    MATCH_SIMILAR_COSINE,
     MATCH_MIN_COSINE,
 };
