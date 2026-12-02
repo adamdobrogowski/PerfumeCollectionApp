@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Button, Chip, Collapse, Group, Input, MultiSelect, Paper, Stack, Switch } from '@mantine/core'
-import { useBrands } from '../catalog/filters/useDictionaries.js'
+import { useAccords, useBrands, useNotes } from '../catalog/filters/useDictionaries.js'
 import { GENDER_LABELS, capitalizeFirst } from '../shared/perfume/labels.js'
+import AccordConditionFields from './AccordConditionFields.jsx'
+import { countActiveFilters } from './matchRequest.js'
+import NoteConditionFields from './NoteConditionFields.jsx'
 
 const GENDER_OPTIONS = Object.entries(GENDER_LABELS).map(([value, label]) => ({
   value,
@@ -10,13 +13,11 @@ const GENDER_OPTIONS = Object.entries(GENDER_LABELS).map(([value, label]) => ({
 
 const MAX_BRANDS = 20
 
-function countActiveFilters(options) {
-  return (options.genders.length > 0 ? 1 : 0) + (options.brandIds.length > 0 ? 1 : 0)
-}
-
 function MatchOptions({ options, onChange, sourceBrandId }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const brands = useBrands()
+  const notes = useNotes(filtersOpen)
+  const accords = useAccords(filtersOpen)
   const activeCount = countActiveFilters(options)
   const sourceKnown = sourceBrandId !== undefined
   const sourceBrandSelected = sourceKnown && options.brandIds.includes(sourceBrandId)
@@ -64,7 +65,7 @@ function MatchOptions({ options, onChange, sourceBrandId }) {
         </Button>
 
         <Collapse expanded={filtersOpen}>
-          <Stack gap="sm">
+          <Stack gap="md">
             <Input.Wrapper label="Płeć" description="Brak zaznaczenia oznacza wszystkie">
               <Chip.Group multiple value={options.genders} onChange={(values) => onChange({ ...options, genders: values })}>
                 <Group gap="xs" mt={4}>
@@ -90,11 +91,29 @@ function MatchOptions({ options, onChange, sourceBrandId }) {
               disabled={!sourceKnown || brands.isPending || brands.isError}
               error={brands.isError ? 'Nie udało się wczytać listy marek' : undefined}
             />
+            <NoteConditionFields
+              dictionary={notes}
+              value={options.notes}
+              onChange={(next) => onChange({ ...options, notes: { ...options.notes, ...next } })}
+            />
+            <AccordConditionFields
+              dictionary={accords}
+              value={options.accords}
+              onChange={(next) => onChange({ ...options, accords: { ...options.accords, ...next } })}
+            />
             {activeCount > 0 && (
               <Button
                 variant="subtle"
                 size="xs"
-                onClick={() => onChange({ ...options, genders: [], brandIds: [] })}
+                onClick={() =>
+                  onChange({
+                    ...options,
+                    genders: [],
+                    brandIds: [],
+                    notes: { include: [], exclude: [] },
+                    accords: { include: [], exclude: [] },
+                  })
+                }
                 style={{ alignSelf: 'flex-start' }}
               >
                 Wyczyść filtry

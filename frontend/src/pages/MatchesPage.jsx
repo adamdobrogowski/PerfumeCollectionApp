@@ -5,8 +5,7 @@ import { parseId } from '../catalog/filters/filters.js'
 import MatchOptions from '../matching/MatchOptions.jsx'
 import MatchRow from '../matching/MatchRow.jsx'
 import { useMatchSearch } from '../matching/useMatchSearch.js'
-
-const DEFAULT_OPTIONS = { hideKnown: true, excludeSameBrand: false, genders: [], brandIds: [] }
+import { DEFAULT_OPTIONS, buildMatchRequest } from '../matching/matchRequest.js'
 
 function MatchesView({ perfumeId }) {
   const [options, setOptions] = useState(DEFAULT_OPTIONS)
@@ -20,7 +19,7 @@ function MatchesView({ perfumeId }) {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-  } = useMatchSearch(perfumeId, options)
+  } = useMatchSearch(perfumeId, buildMatchRequest(options))
 
   if (isError && error.status === 404) {
     return <Title order={3}>Nie znaleziono perfum</Title>
