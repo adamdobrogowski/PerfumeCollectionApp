@@ -6,7 +6,7 @@ import MatchOptions from '../matching/MatchOptions.jsx'
 import MatchRow from '../matching/MatchRow.jsx'
 import { useMatchSearch } from '../matching/useMatchSearch.js'
 
-const DEFAULT_OPTIONS = { hideKnown: true, excludeSameBrand: false }
+const DEFAULT_OPTIONS = { hideKnown: true, excludeSameBrand: false, genders: [], brandIds: [] }
 
 function MatchesView({ perfumeId }) {
   const [options, setOptions] = useState(DEFAULT_OPTIONS)
@@ -55,8 +55,8 @@ function MatchesView({ perfumeId }) {
   } else if (results.length === 0) {
     content = (
       <Text c="dimmed">
-        Nie znaleźliśmy perfum o wystarczająco podobnym zapachu przy tych ustawieniach. Spróbuj wyłączyć „Ukryj to, co
-        już znam” albo „Wyklucz markę oryginału”.
+        Nie znaleźliśmy perfum o choćby luźnym podobieństwie do oryginału przy tych ustawieniach. Spróbuj wyłączyć „Ukryj
+        to, co już znam” albo „Wyklucz markę oryginału” lub poluzować filtry.
       </Text>
     )
   } else {
@@ -100,7 +100,7 @@ function MatchesView({ perfumeId }) {
           isPending && <Skeleton height={20} width={260} />
         )}
       </Stack>
-      <MatchOptions options={options} onChange={setOptions} />
+      <MatchOptions options={options} onChange={setOptions} sourceBrandId={source?.brand.id} />
       {content}
     </Stack>
   )

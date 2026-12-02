@@ -37,15 +37,21 @@ function readBoolean(body, name, defaultValue) {
     return value;
 }
 
-function readGender(body) {
-    const value = body.gender;
-    if (value === undefined || value === null) {
-        return null;
+function readGenders(body) {
+    const value = body.genders;
+    if (value === undefined) {
+        return [];
     }
-    if (!GENDERS.includes(value)) {
-        throw new RequestError(`Pole "gender" musi mieć wartość: ${GENDERS.join(', ')}.`);
+    if (!Array.isArray(value)) {
+        throw new RequestError('Pole "genders" musi być listą.');
     }
-    return value;
+    if (!value.every((gender) => GENDERS.includes(gender))) {
+        throw new RequestError(`Pole "genders" może zawierać tylko wartości: ${GENDERS.join(', ')}.`);
+    }
+    if (hasDuplicates(value)) {
+        throw new RequestError('Płcie w "genders" nie mogą się powtarzać.');
+    }
+    return [...value];
 }
 
 function readBrandIds(body) {
@@ -106,7 +112,6 @@ function readConditions(group, key, path, parseItem, keyOf) {
     return items;
 }
 
-// Grupa warunkow { include: [...], exclude: [...] } (dla nut i akordow).
 function readConditionGroup(body, name, parseItem, keyOf) {
     const group = body[name];
     if (group === undefined) {
@@ -146,7 +151,7 @@ function parseMatchRequest(body) {
             value: {
                 excludeSameBrand: readBoolean(source, 'excludeSameBrand', false),
                 hideKnown: readBoolean(source, 'hideKnown', true),
-                gender: readGender(source),
+                genders: readGenders(source),
                 brandIds: readBrandIds(source),
                 notes: readConditionGroup(source, 'notes', parseNote, (note) => `${note.kind}:${note.id}`),
                 accords: readConditionGroup(source, 'accords', parseAccord, (accord) => accord.accordId),
