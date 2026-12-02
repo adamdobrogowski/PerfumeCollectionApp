@@ -39,7 +39,17 @@ function PerfumeContent({ perfume }) {
 
   return (
     <Stack gap="md">
-      <PerfumeHeader perfume={perfume} actions={<ShelfActions perfumeId={perfume.id} />} />
+      <PerfumeHeader
+        perfume={perfume}
+        actions={
+          <Stack gap="xs" align="flex-start">
+            <ShelfActions perfumeId={perfume.id} />
+            <Button component={Link} to={`/perfumes/${perfume.id}/matches`} variant="light" size="xs">
+              Znajdź zamienniki
+            </Button>
+          </Stack>
+        }
+      />
       <CardSection title={`O stylu zapachu: ${subfamily.name}`}>
         <Text size="sm" c={subfamily.description ? undefined : 'dimmed'}>
           {subfamily.description ?? 'Brak opisu tej podrodziny.'}
