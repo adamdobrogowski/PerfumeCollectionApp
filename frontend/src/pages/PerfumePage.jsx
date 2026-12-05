@@ -19,26 +19,25 @@ import { parseId } from '../catalog/filters/filters.js'
 import NotesPyramid from '../perfume/NotesPyramid.jsx'
 import PerfumeHeader from '../perfume/PerfumeHeader.jsx'
 import { usePerfume } from '../perfume/usePerfume.js'
+import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 import ShelfActions from '../shelf/ShelfActions.jsx'
 import NoteSection from '../notes/NoteSection.jsx'
 
 function PerfumeSkeleton() {
   return (
-    <Stack gap="md">
-      <Skeleton height={172} radius="md" />
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-        <Skeleton height={220} radius="md" />
-        <Skeleton height={220} radius="md" />
+    <Stack gap="lg">
+      <Skeleton height={230} radius="md" />
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+        <Skeleton height={260} radius="md" />
+        <Skeleton height={260} radius="md" />
       </SimpleGrid>
     </Stack>
   )
 }
 
 function PerfumeContent({ perfume }) {
-  const { subfamily } = perfume
-
   return (
-    <Stack gap="md">
+    <Stack gap="lg">
       <PerfumeHeader
         perfume={perfume}
         actions={
@@ -50,17 +49,12 @@ function PerfumeContent({ perfume }) {
           </Stack>
         }
       />
-      <CardSection title={`O stylu zapachu: ${subfamily.name}`}>
-        <Text size="sm" c={subfamily.description ? undefined : 'dimmed'}>
-          {subfamily.description ?? 'Brak opisu tej podrodziny.'}
-        </Text>
-      </CardSection>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-        <CardSection title="Akordy" hint="Od najbardziej wyczuwalnego. Długość paska pokazuje tylko kolejność.">
-          <AccordBars accords={perfume.accords} />
-        </CardSection>
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         <CardSection title="Piramida nut" hint="Nazwa główna to nuta ogólna, obok dokładniejsze nuty.">
           <NotesPyramid notes={perfume.notes} />
+        </CardSection>
+        <CardSection title="Akordy" hint="Od najbardziej wyczuwalnego. Długość paska pokazuje tylko kolejność.">
+          <AccordBars accords={perfume.accords} />
         </CardSection>
       </SimpleGrid>
       <NoteSection perfumeId={perfume.id} />
@@ -115,7 +109,7 @@ function PerfumePage() {
   }
 
   return (
-    <Container size="md" py="xl">
+    <Container size={READING_PAGE_WIDTH} py="xl">
       <Stack gap="md">
         <Group gap="sm">
           <Button variant="subtle" size="compact-sm" ml={-8} onClick={handleBack}>

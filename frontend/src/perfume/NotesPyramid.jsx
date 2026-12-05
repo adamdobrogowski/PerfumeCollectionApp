@@ -4,9 +4,9 @@ import { getDisplayName } from '../shared/perfume/names.js'
 import classes from './NotesPyramid.module.css'
 
 const LAYERS = [
-  { key: 'top', label: 'Nuty głowy', shade: 0.07 },
-  { key: 'middle', label: 'Nuty serca', shade: 0.13 },
-  { key: 'base', label: 'Nuty bazy', shade: 0.2 },
+  { key: 'top', label: 'Nuty głowy' },
+  { key: 'middle', label: 'Nuty serca' },
+  { key: 'base', label: 'Nuty bazy' },
 ]
 
 function groupByGeneralNote(notes) {
@@ -71,23 +71,16 @@ function NotesPyramid({ notes }) {
   }
 
   return (
-    <Stack gap={6}>
+    <Stack gap="sm">
       {layers.map((layer) => (
-        <Stack
-          key={layer.key}
-          gap={6}
-          p="sm"
-          style={{ borderRadius: 8, background: `rgba(128, 128, 128, ${layer.shade})` }}
-        >
-          <Text size="xs" fw={500} c="dimmed">
-            {layer.label}
-          </Text>
+        <div key={layer.key} className={classes.tier}>
+          <div className={classes.tierLabel}>{layer.label}</div>
           <Group gap={6}>
             {layer.groups.map((group) => (
               <NoteChip key={group.generalNote.id} group={group} />
             ))}
           </Group>
-        </Stack>
+        </div>
       ))}
     </Stack>
   )

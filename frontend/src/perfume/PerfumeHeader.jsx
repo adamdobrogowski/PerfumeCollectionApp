@@ -16,30 +16,21 @@ function PerfumeHeader({ perfume, actions }) {
       : 'brak danych'
 
   return (
-    <Paper withBorder radius="md" p="lg">
-      <Group align="center" gap="lg">
-        <PerfumeCover
-          brandName={perfume.brand.name}
-          familyId={perfume.family.id}
-          width={112}
-          height={140}
-        />
-        <Stack gap="xs" style={{ flex: 1, minWidth: 220 }}>
-          <Text size="sm" c="dimmed">
+    <Paper withBorder p="lg">
+      <Group align="flex-start" gap="xl">
+        <PerfumeCover familyId={perfume.family.id} width={140} height={178} />
+        <Stack gap="sm" style={{ flex: 1, minWidth: 260 }}>
+          <Text className="app-brand">
             <Tooltip label="Pokaż w katalogu perfumy tej marki" openDelay={300} withArrow>
-              <Anchor
-                component={Link}
-                to={`/catalog?brand=${perfume.brand.id}`}
-                c="dimmed"
-                underline="always"
-                inherit
-              >
+              <Anchor component={Link} to={`/catalog?brand=${perfume.brand.id}`} c="inherit" underline="hover" inherit>
                 {perfume.brand.name}
               </Anchor>
             </Tooltip>
             {perfume.brand.country && ` · ${perfume.brand.country}`}
           </Text>
-          <Title order={2}>{perfume.name}</Title>
+          <Title order={1} fz={{ base: '1.5rem', sm: '2rem' }}>
+            {perfume.name}
+          </Title>
           <Group gap={6}>
             {plainBadges.map((badge) => (
               <Badge key={badge} variant="light" color="gray" tt="none" fw={400}>
@@ -63,12 +54,20 @@ function PerfumeHeader({ perfume, actions }) {
               {perfume.subfamily.name}
             </Badge>
           </Group>
+          {perfume.subfamily.description && (
+            <Text size="sm" c="dimmed" maw={680}>
+              {perfume.subfamily.description}
+            </Text>
+          )}
           <Text size="sm" c="dimmed">
             {perfumersLabel}: {perfumersText}
           </Text>
+          <div>
+            <Text className="app-brand">Ocena</Text>
+            <Rating sourceRating={perfume.sourceRating} large align="flex-start" />
+          </div>
           {actions}
         </Stack>
-        <Rating sourceRating={perfume.sourceRating} large />
       </Group>
     </Paper>
   )

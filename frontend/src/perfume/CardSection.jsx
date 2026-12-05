@@ -2,14 +2,12 @@ import { Paper, Stack, Text, Title } from '@mantine/core'
 
 function CardSection({ title, hint, children }) {
   return (
-    <Paper withBorder radius="md" p="md">
-      <Stack gap="sm">
-        <Stack gap={0}>
-          <Title order={4} size="h5">
-            {title}
-          </Title>
+    <Paper withBorder p="lg">
+      <Stack gap="md">
+        <Stack gap={2}>
+          <Title order={2}>{title}</Title>
           {hint && (
-            <Text size="xs" c="dimmed">
+            <Text size="sm" c="dimmed">
               {hint}
             </Text>
           )}
