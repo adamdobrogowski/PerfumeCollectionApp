@@ -1,0 +1,8 @@
+body {
+  background-color: var(--app-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mantine-Title-root:where(h3, h4, h5, h6) {
+  font-family: var(--mantine-font-family);
+}
