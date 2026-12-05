@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { login } from '../api/auth.js'
 import { CURRENT_USER_KEY } from '../auth/useCurrentUser.js'
+import { clearUserData } from '../auth/clearUserData.js'
 import { prefetchDiscover } from '../discover/useDiscover.js'
 
 function LoginPage() {
@@ -21,6 +22,7 @@ function LoginPage() {
   const loginMutation = useMutation({
     mutationFn: ({ email, password }) => login(email, password),
     onSuccess: (user) => {
+      clearUserData(queryClient)
       queryClient.setQueryData(CURRENT_USER_KEY, user)
       if (user?.onboardingCompleted) {
         prefetchDiscover(queryClient)
