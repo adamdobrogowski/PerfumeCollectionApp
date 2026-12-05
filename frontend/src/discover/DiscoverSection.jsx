@@ -23,7 +23,7 @@ function DiscoverSection({ section, anchorId }) {
   return (
     <Stack gap="sm" id={anchorId} style={{ scrollMarginTop: SECTION_SCROLL_OFFSET }}>
       <Stack gap={2}>
-        <Title order={2}>...</Title>
+        <Title order={2}>{section.clusterName ?? 'Twoje zapachy'}</Title>
         {basedOn.length > 0 ? (
           <Text size="sm" c="dimmed">
             Bo lubisz:{' '}
@@ -53,7 +53,7 @@ function DiscoverSection({ section, anchorId }) {
         )}
       </Stack>
 
-      <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
+      <SimpleGrid cols={{ base: 1, sm: 2, md: 3, xl: 4 }} spacing="md">
         {shown.map((perfume) => (
           <DiscoverCard key={perfume.perfumeId} perfume={perfume} />
         ))}

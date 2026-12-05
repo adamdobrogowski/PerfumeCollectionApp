@@ -105,13 +105,18 @@ function DiscoverPage() {
           </Input.Wrapper>
 
           {gridSections.length > 1 && (
-            <Input.Wrapper label="Twoje obszary">
+            <Input.Wrapper
+              label="Twoje obszary"
+              description="Kliknij, aby przejść do sekcji"
+              style={{ flex: 1, minWidth: 260 }}
+            >
               <Group gap="xs" mt={4}>
                 {gridSections.map((section) => (
                   <Button
                     key={getSectionAnchorId(section)}
                     variant="light"
                     size="compact-sm"
+                    h={28}
                     onClick={() => scrollToSection(getSectionAnchorId(section))}
                   >
                     {section.clusterName ?? 'Twoje zapachy'}
