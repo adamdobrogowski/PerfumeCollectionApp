@@ -13,6 +13,7 @@ import ShelfPage from './pages/ShelfPage.jsx'
 import WelcomePage from './pages/WelcomePage.jsx'
 import DiscoverPage from './pages/DiscoverPage.jsx'
 import MatchesPage from './pages/MatchesPage.jsx'
+import ComparePage from './pages/ComparePage.jsx'
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/perfumes/:id" element={<PerfumePage />} />
             <Route path="/perfumes/:id/matches" element={<MatchesPage />} />
+            <Route path="/perfumes/:id/compare/:otherId" element={<ComparePage />} />
             <Route path="/shelf" element={<ShelfPage />} />
             <Route path="/feed" element={<ComingSoonPage title="Tablica" />} />
             <Route path="/profile" element={<ComingSoonPage title="Profil" />} />

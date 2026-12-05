@@ -13,9 +13,13 @@ function groupByGeneralNote(notes) {
   const groups = new Map()
   for (const note of notes) {
     if (!groups.has(note.generalNote.id)) {
-      groups.set(note.generalNote.id, { generalNote: note.generalNote, specificNames: [] })
+      groups.set(note.generalNote.id, { generalNote: note.generalNote, specificNames: [], shared: false })
     }
-    groups.get(note.generalNote.id).specificNames.push(note.name)
+    const group = groups.get(note.generalNote.id)
+    group.specificNames.push(note.name)
+    if (note.shared) {
+      group.shared = true
+    }
   }
   return [...groups.values()]
 }
@@ -26,10 +30,20 @@ function NoteChip({ group }) {
     (name) => name.toLowerCase() !== group.generalNote.name.toLowerCase(),
   )
   const extra = details.length > 0 ? details.join(', ') : other
+  const tooltip = `Pokaż w katalogu perfumy z nutą „${main}”`
 
   return (
-    <Tooltip label={`Pokaż w katalogu perfumy z nutą „${main}”`} openDelay={300} withArrow>
-      <Box component={Link} to={`/catalog?notes=${group.generalNote.id}`} className={classes.note}>
+    <Tooltip label={group.shared ? `Nuta wspólna dla obu perfum. ${tooltip}` : tooltip} openDelay={300} withArrow>
+      <Box
+        component={Link}
+        to={`/catalog?notes=${group.generalNote.id}`}
+        className={group.shared ? `${classes.note} ${classes.shared}` : classes.note}
+      >
+        {group.shared && (
+          <Text span size="xs" aria-hidden="true">
+            ✓
+          </Text>
+        )}
         <Text span size="sm">
           {main}
         </Text>
