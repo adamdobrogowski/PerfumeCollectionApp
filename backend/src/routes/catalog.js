@@ -9,12 +9,14 @@ const router = express.Router();
 // Liczniki (count) sterownik pg zwraca jako tekst, więc zamieniamy je na liczby.
 async function loadBrands(pool) {
     const result = await pool.query(
-        `SELECT b.brand_id, b.name, c.name AS country_name, count(p.perfume_id) AS perfume_count
+        `SELECT b.brand_id, b.name, c.name AS country_name,
+                count(p.perfume_id) AS perfume_count,
+                coalesce(sum(p.source_rating_count), 0) AS rating_total
          FROM brands b
          JOIN countries c ON c.country_id = b.country_id
          LEFT JOIN perfumes p ON p.brand_id = b.brand_id
          GROUP BY b.brand_id, b.name, c.name
-         ORDER BY b.name COLLATE "C"`
+         ORDER BY rating_total DESC, b.name COLLATE "C"`
     );
     return result.rows.map((row) => ({
         id: row.brand_id,
