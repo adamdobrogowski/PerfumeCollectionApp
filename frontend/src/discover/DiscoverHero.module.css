@@ -1,0 +1,34 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 26px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: linear-gradient(
+    135deg,
+    var(--mantine-color-default) 0%,
+    color-mix(in srgb, var(--mantine-primary-color-filled) 12%, var(--mantine-color-default)) 100%
+  );
+}
+
+.brand {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mantine-color-dimmed);
+}
+
+.name {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+@media (max-width: 47.99em) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}

@@ -1,4 +1,4 @@
-import { Button, Card, Paper, createTheme } from '@mantine/core'
+import { Button, Card, Chip, Paper, createTheme } from '@mantine/core'
 
 const bronze = [
   '#FBF3EA',
@@ -64,6 +64,7 @@ export const theme = createTheme({
     }),
     Paper: Paper.extend({ defaultProps: { radius: 'md', shadow: 'xs' } }),
     Card: Card.extend({ defaultProps: { radius: 'md', shadow: 'xs' } }),
+    Chip: Chip.extend({ defaultProps: { variant: 'filled' } }),
   },
 })
 

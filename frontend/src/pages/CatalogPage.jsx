@@ -1,34 +1,19 @@
 import { useEffect, useState } from 'react'
-import {
-  Alert,
-  Button,
-  Center,
-  CloseButton,
-  Container,
-  Group,
-  Loader,
-  Pagination,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
-import { useDebouncedCallback } from '@mantine/hooks'
+import { Alert, Button, Center, CloseButton, Container, Group, Loader, Pagination, Paper, SegmentedControl, SimpleGrid, Stack, Text, TextInput} from '@mantine/core'
+import { useDebouncedCallback, useLocalStorage } from '@mantine/hooks'
 import { useSearchParams } from 'react-router'
 import CatalogFilters from '../catalog/filters/CatalogFilters.jsx'
 import CatalogListFilters from '../catalog/filters/CatalogListFilters.jsx'
+import PerfumeResultCard from '../catalog/results/PerfumeResultCard.jsx'
 import PerfumeResultRow from '../catalog/results/PerfumeResultRow.jsx'
 import SortSelect from '../catalog/results/SortSelect.jsx'
-import {
-  MAX_PHRASE_LENGTH,
-  PHRASE_HINTS,
-  getPhraseProblem,
-  getSearchPhrase,
-  normalizePhrase,
-} from '../catalog/results/phrase.js'
+import { MAX_PHRASE_LENGTH, PHRASE_HINTS, getPhraseProblem, getSearchPhrase, normalizePhrase} from '../catalog/results/phrase.js'
 import { parseSort, withSort } from '../catalog/results/sorting.js'
 import { useCatalogFilters } from '../catalog/filters/useCatalogFilters.js'
 import { MAX_PAGE, PAGE_SIZE, usePerfumeSearch } from '../catalog/results/usePerfumeSearch.js'
+import AppIcon from '../layout/icons.jsx'
+import PageHeader from '../shared/ui/PageHeader.jsx'
+import { WIDE_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 
 function parsePage(text) {
   if (text === null || !/^[1-9]\d*$/.test(text)) {
@@ -60,6 +45,11 @@ function withPhrase(searchParams, phrase) {
   next.delete('page')
   return next
 }
+
+const VIEW_OPTIONS = [
+  { value: 'grid', label: 'Siatka' },
+  { value: 'list', label: 'Lista' },
+]
 
 function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -101,6 +91,7 @@ function CatalogPage() {
   } = useCatalogFilters()
   const hasPhrase = searchPhrase !== undefined
   const sort = parseSort(searchParams.get('sort'), hasPhrase)
+  const [view, setView] = useLocalStorage({ key: 'catalog-view', defaultValue: 'grid' })
 
   const { data, isPending, isError, error, refetch, isPlaceholderData } = usePerfumeSearch({
     page,
@@ -112,7 +103,6 @@ function CatalogPage() {
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 0
   const isOutOfRange = data !== undefined && data.total > 0 && page > totalPages
 
-  // Numer strony większy niż ostatnia strona zamieniamy na ostatnią (bez dopisywania wpisu do historii).
   useEffect(() => {
     if (isOutOfRange) {
       setSearchParams((previous) => withPage(previous, totalPages), { replace: true })
@@ -136,7 +126,6 @@ function CatalogPage() {
     window.scrollTo({ top: 0 })
   }
 
-  // Zmiana sortowania dopisuje wpis do historii i wraca na stronę 1, tak jak zmiana filtra.
   function handleSortChange(newSort) {
     setSearchParams((previous) => withSort(previous, newSort, hasPhrase))
   }
@@ -164,64 +153,86 @@ function CatalogPage() {
   } else if (data.total === 0) {
     content = <Text c="dimmed">Nie znaleziono perfum spełniających podane kryteria.</Text>
   } else {
-    const total = data.total.toLocaleString('pl-PL')
+        const total = data.total.toLocaleString('pl-PL')
     content = (
       <>
-        <Group justify="space-between" align="center">
+        <Group justify="space-between" align="center" gap="md">
           <Text size="sm" c="dimmed">
             {searchPhrase ? `Wyniki dla frazy „${searchPhrase}”: ${total}` : `Wyniki: ${total}`}
           </Text>
-          <SortSelect value={sort} hasPhrase={hasPhrase} onChange={handleSortChange} />
+          <Group gap="md">
+            <SegmentedControl
+              size="xs"
+              aria-label="Widok wyników"
+              data={VIEW_OPTIONS}
+              value={view === 'list' ? 'list' : 'grid'}
+              onChange={setView}
+            />
+            <SortSelect value={sort} hasPhrase={hasPhrase} onChange={handleSortChange} />
+          </Group>
         </Group>
-        <Stack gap="sm" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
-          {data.items.map((perfume) => (
-            <PerfumeResultRow key={perfume.id} perfume={perfume} />
-          ))}
-        </Stack>
+        {view === 'list' ? (
+          <Stack gap="sm" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
+            {data.items.map((perfume) => (
+              <PerfumeResultRow key={perfume.id} perfume={perfume} />
+            ))}
+          </Stack>
+        ) : (
+          <SimpleGrid cols={{ base: 1, sm: 2, md: 3, xl: 4 }} spacing="md" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
+            {data.items.map((perfume) => (
+              <PerfumeResultCard key={perfume.id} perfume={perfume} />
+            ))}
+          </SimpleGrid>
+        )}
         <Pagination total={totalPages} value={page} onChange={handlePageChange} withEdges />
       </>
     )
   }
 
-  return (
-    <Container size="md" py="xl">
-      <Stack gap="md">
-        <Title order={2}>Katalog</Title>
-        <Stack gap={4}>
-          <TextInput
-            placeholder="Szukaj perfum po nazwie lub marce"
-            aria-label="Szukaj perfum"
-            maxLength={MAX_PHRASE_LENGTH}
-            value={text}
-            onChange={handleTextChange}
-            rightSection={
-              text !== '' ? <CloseButton aria-label="Wyczyść wyszukiwanie" onClick={handleClear} /> : null
-            }
-            rightSectionPointerEvents="all"
-          />
-          {phraseProblem && (
-            <Text size="xs" c="dimmed">
-              {PHRASE_HINTS[phraseProblem]}
-            </Text>
-          )}
-        </Stack>
-        <CatalogFilters
-          filters={filters}
-          brands={brands}
-          families={families}
-          hasFilters={hasFilters}
-          onChange={setFilter}
-          onClear={clearFilters}
-        />
-        <CatalogListFilters
-          filters={filters}
-          notes={notes}
-          accords={accords}
-          count={listFilterCount}
-          open={listsOpen}
-          onOpenChange={setListsOpen}
-          onChange={setList}
-        />
+    return (
+    <Container size={WIDE_PAGE_WIDTH} py="xl">
+      <PageHeader title="Katalog" subtitle="Przeszukuj bazę po nazwie, marce, rodzinie zapachowej, nutach i akordach." />
+      <Stack gap="lg">
+        <Paper withBorder p="md">
+          <Stack gap="md">
+            <Stack gap={4}>
+              <TextInput
+                placeholder="Szukaj perfum po nazwie lub marce"
+                aria-label="Szukaj perfum"
+                maxLength={MAX_PHRASE_LENGTH}
+                leftSection={<AppIcon name="search" size={16} />}
+                value={text}
+                onChange={handleTextChange}
+                rightSection={
+                  text !== '' ? <CloseButton aria-label="Wyczyść wyszukiwanie" onClick={handleClear} /> : null
+                }
+                rightSectionPointerEvents="all"
+              />
+              {phraseProblem && (
+                <Text size="xs" c="dimmed">
+                  {PHRASE_HINTS[phraseProblem]}
+                </Text>
+              )}
+            </Stack>
+            <CatalogFilters
+              filters={filters}
+              brands={brands}
+              families={families}
+              hasFilters={hasFilters}
+              onChange={setFilter}
+              onClear={clearFilters}
+            />
+            <CatalogListFilters
+              filters={filters}
+              notes={notes}
+              accords={accords}
+              count={listFilterCount}
+              open={listsOpen}
+              onOpenChange={setListsOpen}
+              onChange={setList}
+            />
+          </Stack>
+        </Paper>
         {content}
       </Stack>
     </Container>

@@ -1,0 +1,8 @@
+.input {
+  --input-height: 40px;
+  font-size: 0.88rem;
+}
+
+.input:focus {
+  box-shadow: 0 0 0 3px var(--mantine-primary-color-light);
+}
