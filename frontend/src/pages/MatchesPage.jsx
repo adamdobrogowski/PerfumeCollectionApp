@@ -33,10 +33,7 @@ function MatchesView({ perfumeId }) {
     content = (
       <Alert color="red" title="Nie udało się wyszukać zamienników">
         <Stack gap="xs" align="flex-start">
-          <Text c="dimmed">
-            Nie znaleźliśmy perfum o choćby luźnym podobieństwie do oryginału przy tych ustawieniach. Spróbuj wyłączyć „Ukryj
-            to, co już znam” albo „Wyklucz markę oryginału”.
-          </Text>
+          <Text size="sm">{error.message}</Text>
           <Button variant="default" size="xs" onClick={() => refetch()}>
             Spróbuj ponownie
           </Button>
@@ -72,7 +69,7 @@ function MatchesView({ perfumeId }) {
         </Text>
         <Stack gap="sm" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
           {results.map((perfume) => (
-            <MatchRow key={perfume.perfumeId} perfume={perfume} />
+             <MatchRow key={perfume.perfumeId} perfume={perfume} sourceId={perfumeId} />
           ))}
         </Stack>
         {hasNextPage && !isPlaceholderData && (
