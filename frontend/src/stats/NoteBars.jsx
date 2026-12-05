@@ -15,12 +15,12 @@
     const MODE_VIEWS = {
     collection: {
         caption: 'Nuty, które występują w największej liczbie perfum z Twojej kolekcji.',
-        color: 'var(--mantine-color-grape-5)',
+        color: 'var(--mantine-primary-color-filled)',
         emptyNoPerfumes: 'Dodaj perfumy do kolekcji, a pokażemy, jakie nuty w niej przeważają.',
     },
     liked: {
-        caption: 'Punkty to suma ocen (1–3) Twoich Lubianych perfum, które mają daną nutę.',
-        color: 'var(--mantine-color-pink-5)',
+        caption: 'Punkty to suma ocen Twoich Lubianych perfum, które mają daną nutę.',
+        color: 'var(--mantine-primary-color-filled)',
         emptyNoPerfumes: 'Oznacz perfumy jako Lubiane, a pokażemy, jakie nuty lubisz najbardziej.',
     },
     }

@@ -1,10 +1,10 @@
 import { Anchor, Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import { Link } from 'react-router'
-import { GENDER_LABELS, capitalizeFirst } from '../shared/perfume/labels.js'
-import PerfumeCover from '../shared/perfume/PerfumeCover.jsx'
-import LikeLevelMenu from './LikeLevelMenu.jsx'
 import ConfirmModal from '../shared/ConfirmModal.jsx'
+import { getPerfumeDetails } from '../shared/perfume/perfumeDetails.js'
+import PerfumeCover from '../shared/perfume/PerfumeCover.jsx'
 import { useConfirmation } from '../shared/useConfirmation.js'
+import LikeLevelMenu from './LikeLevelMenu.jsx'
 import { REMOVE_CONFIRMATIONS } from './shelfConfirmations.js'
 import { withLiked, withoutOpinion, withoutPlacement } from './shelfState.js'
 import { useSaveShelfEntry } from './useSaveShelfEntry.js'
@@ -15,17 +15,12 @@ const REMOVE_LABELS = {
   disliked: 'Usuń z Nielubianych',
 }
 
-function ShelfRow({ item, sectionId }) {
+function ShelfCard({ item, sectionId }) {
   const { perfume, entry } = item
   const save = useSaveShelfEntry(perfume.id)
   const busy = save.isPending
   const { ask, modalProps } = useConfirmation()
-
-  const details = [
-    GENDER_LABELS[perfume.gender] && capitalizeFirst(GENDER_LABELS[perfume.gender]),
-    perfume.releaseYear,
-    perfume.family.name,
-  ].filter(Boolean)
+  const perfumePath = `/perfumes/${perfume.id}`
 
   let actions
   if (sectionId === 'liked') {
@@ -52,36 +47,47 @@ function ShelfRow({ item, sectionId }) {
   }
 
   return (
-    <Paper withBorder p="sm" radius="md">
-      <Group wrap="nowrap" align="center" gap="md">
-        <PerfumeCover brandName={perfume.brand.name} familyId={perfume.family.id} width={48} height={60} />
-        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
-          <Stack gap={0}>
-            <Text size="xs" c="dimmed">
+    <Paper withBorder p="md">
+      <Stack gap="sm" h="100%">
+        <Group gap="md" align="flex-start" wrap="nowrap">
+          {/* Okładka jest tylko dodatkowym celem kliknięcia, dostępny link to nazwa obok. */}
+          <Link to={perfumePath} tabIndex={-1} aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+            <PerfumeCover familyId={perfume.family.id} width={64} height={80} />
+          </Link>
+          <Stack gap={2} style={{ minWidth: 0 }}>
+            <Text className="app-brand" lineClamp={1}>
               {perfume.brand.name}
             </Text>
-            <Anchor component={Link} to={`/perfumes/${perfume.id}`} fw={500} c="inherit" underline="hover">
+            <Anchor component={Link} to={perfumePath} className="app-name" c="inherit" underline="hover" lineClamp={2}>
               {perfume.name}
             </Anchor>
           </Stack>
-          <Group gap={6}>
-            {details.map((detail) => (
-              <Badge key={detail} variant="light" color="gray" tt="none" fw={400}>
-                {detail}
-              </Badge>
-            ))}
-            {item.hasNote && (
-              <Badge variant="light" tt="none" fw={400}>
-                Notatka
-              </Badge>
-            )}
-          </Group>
-        </Stack>
-        <div style={{ flexShrink: 0 }}>{actions}</div>
-      </Group>
+        </Group>
+        <Group gap={6}>
+          {getPerfumeDetails(perfume).map((detail) => (
+            <Badge key={detail} variant="light" color="gray" tt="none" fw={400}>
+              {detail}
+            </Badge>
+          ))}
+          {item.hasNote && (
+            <Badge variant="light" tt="none" fw={400}>
+              Notatka
+            </Badge>
+          )}
+        </Group>
+        <div
+          style={{
+            marginTop: 'auto',
+            paddingTop: 'var(--mantine-spacing-sm)',
+            borderTop: '1px solid var(--mantine-color-default-border)',
+          }}
+        >
+          {actions}
+        </div>
+      </Stack>
       <ConfirmModal {...modalProps} />
     </Paper>
   )
 }
 
-export default ShelfRow
+export default ShelfCard

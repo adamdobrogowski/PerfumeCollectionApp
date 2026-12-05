@@ -1,4 +1,4 @@
-import { Alert, Button, Collapse, Group, SimpleGrid, Skeleton, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Alert, Button, Collapse, Group, Paper, SimpleGrid, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { useLocalStorage, useMediaQuery } from '@mantine/hooks'
 import CardSection from '../perfume/CardSection.jsx'
 import FamilyBars from './FamilyBars.jsx'
@@ -61,21 +61,24 @@ function ShelfStatsPanel() {
 
   return (
     <Stack gap="sm">
-      <UnstyledButton w="100%" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-        <Group justify="space-between" wrap="nowrap">
-          <Group gap="sm" align="baseline">
-            <Title order={4}>Statystyki półki</Title>
-            {data && (
-              <Text size="sm" c="dimmed">
-                W kolekcji: {data.collectionTotal} · Lubiane: {data.likedTotal}
-              </Text>
-            )}
-          </Group>
-          <Text size="sm" c="dimmed">
-            {expanded ? 'Zwiń ▴' : 'Rozwiń ▾'}
-          </Text>
+      <Paper withBorder p="md">
+        <Group justify="space-between" wrap="nowrap" gap="md">
+          <div>
+            <Title order={2}>Statystyki półki</Title>
+            <Text size="sm" c="dimmed" visibleFrom="sm">
+              Rodziny zapachowe, ulubione nuty i to, czego jeszcze nie masz.
+            </Text>
+          </div>
+          <Button
+            variant="light"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+            rightSection={<span aria-hidden="true">{expanded ? '▴' : '▾'}</span>}
+          >
+            {expanded ? 'Zwiń' : 'Rozwiń'}
+          </Button>
         </Group>
-      </UnstyledButton>
+      </Paper>
       <Collapse expanded={expanded}>{body}</Collapse>
     </Stack>
   )
