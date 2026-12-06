@@ -6,6 +6,8 @@ import MatchOptions from '../matching/MatchOptions.jsx'
 import MatchRow from '../matching/MatchRow.jsx'
 import { useMatchSearch } from '../matching/useMatchSearch.js'
 import { DEFAULT_OPTIONS, buildMatchRequest } from '../matching/matchRequest.js'
+import PageHeader from '../shared/ui/PageHeader.jsx'
+import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 
 function MatchesView({ perfumeId }) {
   const [options, setOptions] = useState(DEFAULT_OPTIONS)
@@ -42,9 +44,9 @@ function MatchesView({ perfumeId }) {
     )
   } else if (isPending) {
     content = (
-      <Stack gap="sm">
+      <Stack gap="md">
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} height={114} radius="md" />
+          <Skeleton key={index} height={130} radius="md" />
         ))}
       </Stack>
     )
@@ -67,9 +69,9 @@ function MatchesView({ perfumeId }) {
         <Text size="sm" c="dimmed">
           Od najbardziej podobnych do oryginału.
         </Text>
-        <Stack gap="sm" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
+        <Stack gap="md" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
           {results.map((perfume) => (
-             <MatchRow key={perfume.perfumeId} perfume={perfume} sourceId={perfumeId} />
+            <MatchRow key={perfume.perfumeId} perfume={perfume} sourceId={perfumeId} />
           ))}
         </Stack>
         {hasNextPage && !isPlaceholderData && (
@@ -81,21 +83,20 @@ function MatchesView({ perfumeId }) {
     )
   }
 
+  const subtitle = source ? (
+    <>
+      Perfumy podobne do:{' '}
+      <Anchor component={Link} to={`/perfumes/${source.id}`} inherit fw={500}>
+        {source.brand.name} {source.name}
+      </Anchor>
+    </>
+  ) : (
+    'Wczytujemy oryginał…'
+  )
+
   return (
     <Stack gap="md">
-      <Stack gap={4}>
-        <Title order={2}>Zamienniki</Title>
-        {source ? (
-          <Text c="dimmed">
-            Perfumy podobne do:{' '}
-            <Anchor component={Link} to={`/perfumes/${source.id}`} inherit>
-              {source.brand.name} {source.name}
-            </Anchor>
-          </Text>
-        ) : (
-          isPending && <Skeleton height={20} width={260} />
-        )}
-      </Stack>
+      <PageHeader title="Zamienniki" subtitle={subtitle} />
       <MatchOptions options={options} onChange={setOptions} sourceBrandId={source?.brand.id} />
       {content}
     </Stack>
@@ -107,9 +108,16 @@ function MatchesPage() {
   const id = parseId(rawId ?? null)
 
   return (
-    <Container size="md" py="xl">
+    <Container size={READING_PAGE_WIDTH} py="xl">
       <Stack gap="md">
-        <Button component={Link} to={`/perfumes/${rawId}`} variant="subtle" size="compact-sm" ml={-8} style={{ alignSelf: 'flex-start' }}>
+        <Button
+          component={Link}
+          to={`/perfumes/${rawId}`}
+          variant="subtle"
+          size="compact-sm"
+          ml={-8}
+          style={{ alignSelf: 'flex-start' }}
+        >
           ← Wróć do karty perfum
         </Button>
         {id === null ? <Title order={3}>Nie znaleziono perfum</Title> : <MatchesView key={id} perfumeId={id} />}

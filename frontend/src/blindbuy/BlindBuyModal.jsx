@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Modal, Skeleton, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Modal, Paper, Skeleton, Stack, Text } from '@mantine/core'
 import { formatPerfume, getBlindBuyView, getConfidenceNote, getReasonLines } from './blindBuyTexts.js'
 import { useBlindBuyCheck } from './useBlindBuyCheck.js'
 
@@ -14,22 +14,26 @@ function CheckResult({ check }) {
       </Alert>
 
       {reasonLines.length > 0 && (
-        <Stack gap={4}>
-          <Text size="sm" fw={600}>
-            Dlaczego tak oceniamy
-          </Text>
-          {reasonLines.map((line) => (
-            <Group key={line.key} gap="xs" align="flex-start" wrap="nowrap">
-              <Text size="sm" fw={700} c={line.tone === 'good' ? 'green' : 'orange'}>
-                {line.tone === 'good' ? '✓' : '!'}
-              </Text>
-              <Text size="sm">{line.text}</Text>
-            </Group>
-          ))}
-        </Stack>
+        <Paper withBorder p="md" bg="var(--app-subtle)">
+          <Stack gap="xs">
+            <Text className="app-brand">Dlaczego tak oceniamy</Text>
+            {reasonLines.map((line) => (
+              <Group key={line.key} gap="xs" align="flex-start" wrap="nowrap">
+                <Text size="sm" fw={700} c={line.tone === 'good' ? 'green' : 'yellow'}>
+                  {line.tone === 'good' ? '✓' : '!'}
+                </Text>
+                <Text size="sm">{line.text}</Text>
+              </Group>
+            ))}
+          </Stack>
+        </Paper>
       )}
 
-      {confidenceNote && <Text size="sm">Pewność oceny: {confidenceNote}.</Text>}
+      {confidenceNote && (
+        <Text size="sm" c="dimmed">
+          Pewność oceny: {confidenceNote}.
+        </Text>
+      )}
       {check.capped && (
         <Text size="sm" c="dimmed">
           Ocena jest ostrożna: w tej rodzinie masz za mało Lubianych, żeby uznać ryzyko za małe.
@@ -52,7 +56,7 @@ function CheckResult({ check }) {
       )}
 
       {check.dislikeWarning.length > 0 && (
-        <Alert color="orange" title="Podobne do perfum, których nie lubisz">
+        <Alert color="yellow" title="Podobne do perfum, których nie lubisz">
           {check.dislikeWarning.map(formatPerfume).join(', ')}
         </Alert>
       )}
@@ -107,7 +111,7 @@ function BlindBuyContent({ perfumeId, onClose, onConfirm, isSaving }) {
 
 function BlindBuyModal({ opened, onClose, onConfirm, perfumeId, isSaving }) {
   return (
-    <Modal opened={opened} onClose={onClose} title="Przed dodaniem do listy życzeń" centered>
+    <Modal opened={opened} onClose={onClose} title="Przed dodaniem do listy życzeń" size="lg" centered>
       <BlindBuyContent perfumeId={perfumeId} onClose={onClose} onConfirm={onConfirm} isSaving={isSaving} />
     </Modal>
   )

@@ -1,35 +1,29 @@
 import { Anchor, Badge, Button, Group, Paper, Stack, Text, Tooltip } from '@mantine/core'
 import { Link } from 'react-router'
-import { GENDER_LABELS, capitalizeFirst } from '../shared/perfume/labels.js'
+import { getPerfumeDetails } from '../shared/perfume/perfumeDetails.js'
 import PerfumeCover from '../shared/perfume/PerfumeCover.jsx'
 import classes from './MatchRow.module.css'
 import { MATCH_LEVELS, getShelfBadges } from './matchTexts.js'
 
 function MatchRow({ perfume, sourceId }) {
   const level = MATCH_LEVELS[perfume.level]
-  const details = [
-    GENDER_LABELS[perfume.gender] && capitalizeFirst(GENDER_LABELS[perfume.gender]),
-    perfume.releaseYear,
-    perfume.family.name,
-  ].filter(Boolean)
   const shelfBadges = getShelfBadges(perfume.shelf)
 
   return (
-    <Paper withBorder p="md" radius="md" className={classes.row}>
-      <Group wrap="nowrap" align="center" gap="md">
-        <PerfumeCover brandName={perfume.brand.name} familyId={perfume.family.id} />
-        <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
-          <Stack gap={0}>
-            <Text size="xs" c="dimmed">
+    <Paper withBorder p="md" className={`${classes.row} app-lift`}>
+      <Group wrap="nowrap" align="flex-start" gap="md">
+        <PerfumeCover familyId={perfume.family.id} width={64} height={80} />
+        <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+          <Stack gap={2}>
+            <Text className="app-brand" lineClamp={1}>
               {perfume.brand.name}
             </Text>
             <Anchor
               component={Link}
               to={`/perfumes/${perfume.perfumeId}`}
-              fw={500}
               c="inherit"
               underline="never"
-              className={classes.cardLink}
+              className={`${classes.cardLink} app-name`}
             >
               {perfume.name}
             </Anchor>
@@ -40,7 +34,7 @@ function MatchRow({ perfume, sourceId }) {
                 {level.label}
               </Badge>
             </Tooltip>
-            {details.map((detail) => (
+            {getPerfumeDetails(perfume).map((detail) => (
               <Badge key={detail} variant="light" color="gray" tt="none" fw={400}>
                 {detail}
               </Badge>
@@ -51,7 +45,7 @@ function MatchRow({ perfume, sourceId }) {
               </Badge>
             ))}
           </Group>
-           <Button
+          <Button
             component={Link}
             to={`/perfumes/${sourceId}/compare/${perfume.perfumeId}`}
             variant="light"

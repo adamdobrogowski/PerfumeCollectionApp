@@ -1,10 +1,12 @@
-import { Alert, Badge, Button, Container, Group, Paper, SimpleGrid, Skeleton, Stack, Text, Title, Tooltip } from '@mantine/core'
+import { Alert, Badge, Button, Container, SimpleGrid, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { parseId } from '../catalog/filters/filters.js'
 import ComparedPerfume from '../matching/comparison/ComparedPerfume.jsx'
 import { countAccords, countNotes } from '../matching/comparison/compareStats.js'
 import { useComparison } from '../matching/comparison/useComparison.js'
 import { MATCH_LEVELS } from '../matching/matchTexts.js'
+import PageHeader from '../shared/ui/PageHeader.jsx'
+import StatCard from '../shared/ui/StatCard.jsx'
 
 function CompareSummary({ comparison }) {
   const level = comparison.level ? MATCH_LEVELS[comparison.level] : null
@@ -14,48 +16,49 @@ function CompareSummary({ comparison }) {
   const otherAccords = countAccords(comparison.other.accords)
 
   return (
-    <Paper withBorder radius="md" p="md">
-      <Stack gap="xs">
-        <Group gap="xs">
-          <Text size="sm">Podobieństwo zapachu:</Text>
-          {level ? (
-            <Tooltip label={level.description} openDelay={300} withArrow multiline w={240}>
-              <Badge color={level.color} variant={level.variant ?? 'light'} tt="none">
+    <Stack gap="xs">
+      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+        <StatCard
+          label="Podobieństwo zapachu"
+          value={
+            level ? (
+              <Badge size="lg" ff="text" color={level.color} variant={level.variant ?? 'light'} tt="none">
                 {level.label}
               </Badge>
-            </Tooltip>
-          ) : (
-            <Text size="sm" c="dimmed">
-              brak wyraźnego podobieństwa
-            </Text>
-          )}
-        </Group>
-        <Text size="sm">
-          Wspólne nuty:{' '}
-          <Text span fw={600}>
-            {sourceNotes.shared}
-          </Text>{' '}
-          (oryginał ma ich {sourceNotes.total}, zamiennik {otherNotes.total})
-        </Text>
-        <Text size="sm">
-          Wspólne akordy:{' '}
-          <Text span fw={600}>
-            {sourceAccords.shared}
-          </Text>{' '}
-          (oryginał ma ich {sourceAccords.total}, zamiennik {otherAccords.total})
-        </Text>
-        <Text size="xs" c="dimmed">
-          Znacznik ✓ i obwódka oznaczają nuty i akordy wspólne dla obu perfum.
-        </Text>
-      </Stack>
-    </Paper>
+            ) : (
+              <Text span ff="text" fz="md" fw={500} c="dimmed">
+                brak wyraźnego podobieństwa
+              </Text>
+            )
+          }
+          hint={level?.description}
+        />
+        <StatCard
+          label="Wspólne nuty"
+          value={sourceNotes.shared}
+          hint={`Oryginał ma ich ${sourceNotes.total}, zamiennik ${otherNotes.total}`}
+        />
+        <StatCard
+          label="Wspólne akordy"
+          value={sourceAccords.shared}
+          hint={`Oryginał ma ich ${sourceAccords.total}, zamiennik ${otherAccords.total}`}
+        />
+      </SimpleGrid>
+      <Text size="xs" c="dimmed">
+        Znacznik ✓ i obwódka oznaczają nuty i akordy wspólne dla obu perfum.
+      </Text>
+    </Stack>
   )
 }
 
 function CompareSkeleton() {
   return (
     <Stack gap="md">
-      <Skeleton height={110} radius="md" />
+      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+        {[0, 1, 2].map((index) => (
+          <Skeleton key={index} height={100} radius="md" />
+        ))}
+      </SimpleGrid>
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
         <Skeleton height={420} radius="md" />
         <Skeleton height={420} radius="md" />
@@ -102,7 +105,7 @@ function ComparePage() {
         <CompareSummary comparison={data} />
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
           <ComparedPerfume role="Oryginał" perfume={data.source} />
-          <ComparedPerfume role="Zamiennik" perfume={data.other} />
+          <ComparedPerfume role="Zamiennik" accent perfume={data.other} />
         </SimpleGrid>
       </Stack>
     )
@@ -111,12 +114,10 @@ function ComparePage() {
   return (
     <Container size="lg" py="xl">
       <Stack gap="md">
-        <Group gap="sm">
-          <Button variant="subtle" size="compact-sm" ml={-8} onClick={handleBack}>
-            ← Wróć
-          </Button>
-          <Title order={2}>Porównanie perfum</Title>
-        </Group>
+        <Button variant="subtle" size="compact-sm" ml={-8} onClick={handleBack} style={{ alignSelf: 'flex-start' }}>
+          ← Wróć
+        </Button>
+        <PageHeader title="Porównanie perfum" subtitle="Oryginał i zamiennik obok siebie." />
         {content}
       </Stack>
     </Container>

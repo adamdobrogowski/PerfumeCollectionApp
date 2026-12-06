@@ -1,4 +1,4 @@
-import { Button, Card, Chip, Paper, createTheme } from '@mantine/core'
+import { Button, Card, Chip, Modal, Paper, createTheme } from '@mantine/core'
 
 const bronze = [
   '#FBF3EA',
@@ -39,11 +39,50 @@ const obsidian = [
   '#0B0A0A',
 ]
 
+const green = [
+  '#E5F1EB',
+  '#D2EADD',
+  '#B4DCC6',
+  '#8CC7A9',
+  '#64B591',
+  '#4B9A78',
+  '#3C7C61',
+  '#2D5A47',
+  '#234839',
+  '#18332A',
+]
+
+const yellow = [
+  '#FDF5DF',
+  '#F8E9BE',
+  '#F2DB98',
+  '#EDCE7F',
+  '#E9C46A',
+  '#C9A03F',
+  '#A98320',
+  '#8A6A12',
+  '#6E540E',
+  '#4F3C0A',
+]
+
+const red = [
+  '#FBEAEA',
+  '#F5D3D3',
+  '#EDB5B5',
+  '#E79393',
+  '#E07070',
+  '#C85A5A',
+  '#B94646',
+  '#A63A3A',
+  '#8A2E2E',
+  '#6B2222',
+]
+
 const SANS = "'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 const SERIF = "'Playfair Display Variable', Georgia, 'Times New Roman', serif"
 
 export const theme = createTheme({
-  colors: { bronze, gray: warmGray, dark: obsidian },
+  colors: { bronze, gray: warmGray, dark: obsidian, green, yellow, red },
   primaryColor: 'bronze',
   primaryShade: { light: 7, dark: 4 },
   autoContrast: true,
@@ -65,6 +104,10 @@ export const theme = createTheme({
     Paper: Paper.extend({ defaultProps: { radius: 'md', shadow: 'xs' } }),
     Card: Card.extend({ defaultProps: { radius: 'md', shadow: 'xs' } }),
     Chip: Chip.extend({ defaultProps: { variant: 'filled' } }),
+    Modal: Modal.extend({
+      defaultProps: { radius: 'md', shadow: 'lg' },
+      styles: { title: { fontFamily: SERIF, fontWeight: 600, fontSize: '1.25rem' } },
+    }),
   },
 })
 

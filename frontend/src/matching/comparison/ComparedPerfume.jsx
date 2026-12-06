@@ -7,7 +7,7 @@ import { GENDER_LABELS, capitalizeFirst } from '../../shared/perfume/labels.js'
 import PerfumeCover from '../../shared/perfume/PerfumeCover.jsx'
 import classes from './ComparedPerfume.module.css'
 
-function ComparedPerfume({ role, perfume }) {
+function ComparedPerfume({ role, accent = false, perfume }) {
   const details = [
     GENDER_LABELS[perfume.gender] && capitalizeFirst(GENDER_LABELS[perfume.gender]),
     perfume.releaseYear,
@@ -17,18 +17,31 @@ function ComparedPerfume({ role, perfume }) {
 
   return (
     <div className={classes.column}>
-      <Paper withBorder radius="md" p="md">
-        <Group wrap="nowrap" align="center" gap="md">
-          <PerfumeCover brandName={perfume.brand.name} familyId={perfume.family.id} />
+      <Paper withBorder p="lg">
+        <Group wrap="nowrap" align="flex-start" gap="md">
+          <PerfumeCover familyId={perfume.family.id} width={72} height={90} />
           <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
-            <Text size="xs" c="dimmed" fw={500} tt="uppercase">
+            <Badge
+              variant="light"
+              color={accent ? 'bronze' : 'gray'}
+              tt="none"
+              fw={600}
+              style={{ alignSelf: 'flex-start' }}
+            >
               {role}
-            </Text>
-            <Stack gap={0}>
-              <Text size="xs" c="dimmed">
+            </Badge>
+            <Stack gap={2}>
+              <Text className="app-brand" lineClamp={1}>
                 {perfume.brand.name}
               </Text>
-              <Anchor component={Link} to={`/perfumes/${perfume.id}`} fw={500} c="inherit" underline="hover">
+              <Anchor
+                component={Link}
+                to={`/perfumes/${perfume.id}`}
+                className="app-name"
+                c="inherit"
+                underline="hover"
+                fz="1.3rem"
+              >
                 {perfume.name}
               </Anchor>
             </Stack>
@@ -48,7 +61,7 @@ function ComparedPerfume({ role, perfume }) {
       <CardSection title="Akordy" hint="Od najbardziej wyczuwalnego.">
         <AccordBars accords={perfume.accords} />
       </CardSection>
-     </div>
+    </div>
   )
 }
 

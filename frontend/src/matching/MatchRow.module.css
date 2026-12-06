@@ -1,10 +1,5 @@
 .row {
   position: relative;
-  transition: border-color 100ms ease;
-}
-
-.row:hover {
-  border-color: var(--mantine-color-gray-5);
 }
 
 .cardLink::after {

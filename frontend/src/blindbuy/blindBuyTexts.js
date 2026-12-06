@@ -17,7 +17,7 @@ export function formatPerfume(perfume) {
 export function getBlindBuyView(check) {
   switch (check.state) {
     case 'already_liked':
-      return { color: 'blue', title: 'Już lubiane', message: 'Te perfumy należą już do Twoich Lubianych.' }
+      return { color: 'bronze', title: 'Już lubiane', message: 'Te perfumy należą już do Twoich Lubianych.' }
     case 'very_close_other_family':
       return {
         color: 'green',
@@ -26,9 +26,9 @@ export function getBlindBuyView(check) {
       }
     case 'unknown':
       return {
-        color: 'gray',
-        title: 'Brak oceny',
-        message: `Nie znamy jeszcze Twojego gustu w rodzinie zapachowej: ${check.family.name}. Nie możemy ocenić ryzyka.`,
+        color: 'red',
+        title: 'Duże ryzyko',
+        message: `Nie znamy jeszcze Twojego gustu w rodzinie zapachowej: ${check.family.name}, dlatego zakup może być ryzykowny.`,
       }
     default:
       return LEVEL_VIEWS[check.level] ?? { color: 'gray', title: 'Brak oceny', message: 'Nie udało się ocenić ryzyka.' }

@@ -6,7 +6,7 @@ export const MATCH_LEVELS = {
   },
   close: {
     label: 'Bliski zamiennik',
-    color: 'blue',
+    color: 'bronze',
     description: 'Wyraźnie zbliżony profil zapachowy.',
   },
   similar_direction: {
