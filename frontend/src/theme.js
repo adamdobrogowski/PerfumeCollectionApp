@@ -60,7 +60,7 @@ const yellow = [
   '#E9C46A',
   '#C9A03F',
   '#A98320',
-  '#8A6A12',
+  '#7C5F0F',
   '#6E540E',
   '#4F3C0A',
 ]
@@ -70,7 +70,7 @@ const red = [
   '#F5D3D3',
   '#EDB5B5',
   '#E79393',
-  '#E07070',
+  '#E68080',
   '#C85A5A',
   '#B94646',
   '#A63A3A',
@@ -125,6 +125,7 @@ export const cssVariablesResolver = () => ({
     '--app-canvas': '#FAF8F5',
     '--app-subtle': '#F2EDE6',
     '--app-border-strong': '#C8BEB0',
+    '--app-input-border': '#8A8177',
   },
   dark: {
     '--mantine-shadow-xs': '0 1px 3px rgba(0, 0, 0, 0.35)',
@@ -134,5 +135,6 @@ export const cssVariablesResolver = () => ({
     '--app-canvas': '#161514',
     '--app-subtle': '#2A2724',
     '--app-border-strong': '#524B44',
+    '--app-input-border': '#857C72',
   },
 })

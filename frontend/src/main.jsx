@@ -9,6 +9,7 @@ import '@fontsource-variable/playfair-display'
 import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
 import './styles/global.css'
+import './styles/accessibility.css'
 import { theme, cssVariablesResolver } from './theme.js'
 import App from './App.jsx'
 

@@ -1,0 +1,57 @@
+/* Dostępność (WCAG 2.1 AA): fokus, obramowania pól i cele dotyku. */
+
+/* 1. Wyraźniejszy fokus klawiatury: 2,5 px zamiast 2 px w Mantine. */
+.mantine-focus-auto:focus-visible,
+.mantine-focus-always:focus {
+  outline-width: 2.5px;
+}
+
+/* 2. Obramowanie pól formularzy min. 3:1 względem tła (WCAG 1.4.11).
+   Mantine bierze kolor ramki z gray-4 (jasny motyw) i dark-4 (ciemny), więc podmieniamy je tylko wewnątrz pola. */
+.mantine-Input-wrapper {
+  --mantine-color-gray-4: var(--app-input-border);
+  --mantine-color-dark-4: var(--app-input-border);
+}
+
+/* 3. Cele dotyku min. 40 px na ekranach dotykowych. Wartości w rem, więc rosną razem z rozmiarem tekstu. */
+@media (pointer: coarse) {
+  .mantine-Button-root {
+    --button-height-xs: 2.5rem;
+    --button-height-sm: 2.5rem;
+    --button-height-compact-xs: 2.5rem;
+    --button-height-compact-sm: 2.5rem;
+    --button-height-compact-md: 2.5rem;
+    --button-height-compact-lg: 2.5rem;
+  }
+
+  .mantine-ActionIcon-root,
+  .mantine-CloseButton-root {
+    --ai-size-xs: 2.5rem;
+    --ai-size-sm: 2.5rem;
+    --ai-size-md: 2.5rem;
+    --cb-size-xs: 2.5rem;
+    --cb-size-sm: 2.5rem;
+    --cb-size-md: 2.5rem;
+  }
+
+  .mantine-Chip-root {
+    --chip-size-xs: 2.5rem;
+    --chip-size-sm: 2.5rem;
+    --chip-size-md: 2.5rem;
+  }
+
+  .mantine-Input-wrapper {
+    --input-height-xs: 2.5rem;
+    --input-height-sm: 2.5rem;
+  }
+
+  .mantine-SegmentedControl-root {
+    --sc-padding-xs: 0.6875rem 0.75rem;
+    --sc-padding-sm: 0.5625rem 0.875rem;
+  }
+
+  .mantine-Menu-item,
+  .mantine-Combobox-option {
+    min-height: 2.5rem;
+  }
+}

@@ -15,8 +15,10 @@ import DiscoverPage from './pages/DiscoverPage.jsx'
 import MatchesPage from './pages/MatchesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import GuestLayout from './layout/GuestLayout.jsx'
+import { useFontScale } from './shared/useFontScale.js'
 
 function App() {
+  useFontScale()
   return (
     <Routes>
       <Route element={<RequireGuest />}>
