@@ -17,6 +17,7 @@ import { Link, useSearchParams } from 'react-router'
 import { normalizeText } from '../catalog/filters/options.js'
 import AppIcon from '../layout/icons.jsx'
 import ShelfCard from '../shelf/ShelfCard.jsx'
+import ShelfSectionHeader from '../shelf/ShelfSectionHeader.jsx'
 import { DEFAULT_GROUPING, GROUPINGS, groupItems } from '../shelf/shelfGrouping.js'
 import { SHELF_VIEWS, selectSectionItems } from '../shelf/shelfViews.js'
 import { useShelf } from '../shelf/useShelf.js'
@@ -27,6 +28,7 @@ import StatCard from '../shared/ui/StatCard.jsx'
 import ShelfStatsPanel from '../stats/ShelfStatsPanel.jsx'
 
 const DEFAULT_VIEW = 'organization'
+const SECTION_FILTER_ALL = 'all'
 const VIEW_OPTIONS = Object.entries(SHELF_VIEWS).map(([value, view]) => ({ value, label: view.label }))
 const GROUPING_OPTIONS = Object.entries(GROUPINGS).map(([value, grouping]) => ({ value, label: grouping.label }))
 const ALL_SECTIONS = Object.values(SHELF_VIEWS).flatMap((view) => view.sections)
@@ -68,11 +70,31 @@ function ShelfPage() {
   const grouping = Object.hasOwn(GROUPINGS, storedGrouping) ? storedGrouping : DEFAULT_GROUPING
   const requestedView = params.get('view')
   const viewId = Object.hasOwn(SHELF_VIEWS, requestedView) ? requestedView : DEFAULT_VIEW
+  const view = SHELF_VIEWS[viewId]
+  const requestedSection = params.get('section')
+  const sectionFilter = view.sections.some((section) => section.id === requestedSection)
+    ? requestedSection
+    : SECTION_FILTER_ALL
   const { data, isPending, isError, error, refetch } = useShelf()
   const normalizedQuery = normalizeText(query.trim())
 
+  function updateParams(nextViewId, nextSectionFilter) {
+    const next = {}
+    if (nextViewId !== DEFAULT_VIEW) {
+      next.view = nextViewId
+    }
+    if (nextSectionFilter !== SECTION_FILTER_ALL) {
+      next.section = nextSectionFilter
+    }
+    setParams(next, { replace: true })
+  }
+
   function handleViewChange(value) {
-    setParams(value === DEFAULT_VIEW ? {} : { view: value }, { replace: true })
+    updateParams(value, SECTION_FILTER_ALL)
+  }
+
+  function handleSectionFilterChange(value) {
+    updateParams(viewId, value)
   }
 
   function matchesQuery(item) {
@@ -122,55 +144,74 @@ function ShelfPage() {
       </Stack>
     )
   } else {
+    const countBySection = new Map(
+      ALL_SECTIONS.map((section) => [section.id, data.items.filter((item) => section.matches(item.entry)).length]),
+    )
+    const sectionOptions = [
+      { value: SECTION_FILTER_ALL, label: 'Wszystko' },
+      ...view.sections.map((section) => ({
+        value: section.id,
+        label: `${section.title} (${countBySection.get(section.id)})`,
+      })),
+    ]
+    const visibleSections =
+      sectionFilter === SECTION_FILTER_ALL ? view.sections : view.sections.filter((section) => section.id === sectionFilter)
+
     content = (
       <Stack gap="lg">
         <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
           {ALL_SECTIONS.map((section) => (
-            <StatCard
-              key={section.id}
-              label={section.title}
-              value={data.items.filter((item) => section.matches(item.entry)).length}
-            />
+            <StatCard key={section.id} label={section.title} value={countBySection.get(section.id)} />
           ))}
         </SimpleGrid>
 
         <ShelfStatsPanel />
 
-        <Group justify="space-between" gap="md">
-          <SegmentedControl value={viewId} onChange={handleViewChange} data={VIEW_OPTIONS} />
-          <Group gap="md">
-            <Group gap="xs">
-              <Text size="sm" c="dimmed">
-                Grupuj:
-              </Text>
-              <SegmentedControl
-                aria-label="Grupowanie perfum"
-                value={grouping}
-                onChange={setGrouping}
-                data={GROUPING_OPTIONS}
+        <Stack gap="sm">
+          <Group justify="space-between" gap="md">
+            <SegmentedControl value={viewId} onChange={handleViewChange} data={VIEW_OPTIONS} />
+            <Group gap="md">
+              <Group gap="xs">
+                <Text size="sm" c="dimmed">
+                  Grupuj:
+                </Text>
+                <SegmentedControl
+                  aria-label="Grupowanie perfum"
+                  value={grouping}
+                  onChange={setGrouping}
+                  data={GROUPING_OPTIONS}
+                />
+              </Group>
+              <TextInput
+                w={{ base: '100%', sm: 280 }}
+                placeholder="Filtruj półkę po marce lub nazwie"
+                aria-label="Filtruj półkę"
+                leftSection={<AppIcon name="search" size={16} />}
+                value={query}
+                onChange={(event) => setQuery(event.currentTarget.value)}
+                maxLength={100}
               />
             </Group>
-            <TextInput
-              w={{ base: '100%', sm: 280 }}
-              placeholder="Filtruj półkę po marce lub nazwie"
-              aria-label="Filtruj półkę"
-              leftSection={<AppIcon name="search" size={16} />}
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              maxLength={100}
+          </Group>
+          <Group gap="xs">
+            <Text size="sm" c="dimmed">
+              Pokaż:
+            </Text>
+            <SegmentedControl
+              aria-label="Pokaż sekcję"
+              value={sectionFilter}
+              onChange={handleSectionFilterChange}
+              data={sectionOptions}
             />
           </Group>
-        </Group>
+        </Stack>
 
-        <Stack gap="xl">
-          {SHELF_VIEWS[viewId].sections.map((section) => {
+        <Stack gap={40}>
+          {visibleSections.map((section) => {
             const items = selectSectionItems(data.items, section).filter(matchesQuery)
             return (
-              <Stack key={section.id} gap="sm">
-                <Group gap="xs" align="baseline">
-                  <Title order={2}>{section.title}</Title>
-                  <Text c="dimmed">{items.length}</Text>
-                </Group>
+              <Stack key={section.id} gap="xs">
+                <ShelfSectionHeader section={section} count={items.length} />
                 {items.length === 0 ? (
                   <Text size="sm" c="dimmed">
                     {normalizedQuery === '' ? section.empty : 'Brak pozycji pasujących do wyszukiwania.'}

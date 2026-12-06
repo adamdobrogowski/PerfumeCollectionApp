@@ -5,12 +5,14 @@ export const SHELF_VIEWS = {
       {
         id: 'collection',
         title: 'Kolekcja',
+        accent: 'bronze',
         empty: 'Nie ma jeszcze perfum w kolekcji.',
         matches: (entry) => entry.placement === 'collection',
       },
       {
         id: 'wishlist',
         title: 'Lista życzeń',
+        accent: null,
         empty: 'Lista życzeń jest pusta.',
         matches: (entry) => entry.placement === 'wishlist',
       },
@@ -22,6 +24,7 @@ export const SHELF_VIEWS = {
       {
         id: 'liked',
         title: 'Lubiane',
+        accent: 'green',
         empty: 'Nie ma jeszcze perfum oznaczonych jako Lubiane.',
         matches: (entry) => entry.opinion === 'liked',
         compare: (a, b) => b.entry.likeStrength - a.entry.likeStrength,
@@ -29,6 +32,7 @@ export const SHELF_VIEWS = {
       {
         id: 'disliked',
         title: 'Nielubiane',
+        accent: 'red',
         empty: 'Nie ma jeszcze perfum oznaczonych jako Nielubiane.',
         matches: (entry) => entry.opinion === 'disliked',
       },
