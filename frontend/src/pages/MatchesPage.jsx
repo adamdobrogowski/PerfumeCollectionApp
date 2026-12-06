@@ -1,16 +1,21 @@
-import { useState } from 'react'
+import { useSessionStorage } from '@mantine/hooks'
 import { Alert, Anchor, Button, Container, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { Link, useParams } from 'react-router'
 import { parseId } from '../catalog/filters/filters.js'
 import MatchOptions from '../matching/MatchOptions.jsx'
 import MatchRow from '../matching/MatchRow.jsx'
 import { useMatchSearch } from '../matching/useMatchSearch.js'
-import { DEFAULT_OPTIONS, buildMatchRequest } from '../matching/matchRequest.js'
+import { DEFAULT_OPTIONS, buildMatchRequest, deserializeMatchOptions } from '../matching/matchRequest.js'
 import PageHeader from '../shared/ui/PageHeader.jsx'
 import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 
 function MatchesView({ perfumeId }) {
-  const [options, setOptions] = useState(DEFAULT_OPTIONS)
+  const [options, setOptions] = useSessionStorage({
+    key: `matches-options:${perfumeId}`,
+    defaultValue: DEFAULT_OPTIONS,
+    deserialize: deserializeMatchOptions,
+    getInitialValueInEffect: false,
+  })
   const {
     data,
     isPending,
