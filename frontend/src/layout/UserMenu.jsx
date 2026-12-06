@@ -13,7 +13,7 @@ function UserMenu() {
   const isLight = computedColorScheme === 'light'
 
   return (
-    <Menu position="bottom-end" width={240} radius="md" shadow="md" transitionProps={{ duration: 0 }}>
+    <Menu position="bottom-end" width={240} radius="md" shadow="md" transitionProps={{ duration: 0 }} floatingStrategy="fixed">
       <Menu.Target>
         <UnstyledButton className={classes.avatarButton} aria-label="Menu użytkownika">
           <Avatar size={40} radius="xl" color="bronze" variant="filled">
