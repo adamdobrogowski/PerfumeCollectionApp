@@ -14,14 +14,17 @@ import WelcomePage from './pages/WelcomePage.jsx'
 import DiscoverPage from './pages/DiscoverPage.jsx'
 import MatchesPage from './pages/MatchesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
+import GuestLayout from './layout/GuestLayout.jsx'
 
 function App() {
   return (
     <Routes>
       <Route element={<RequireGuest />}>
-        <Route path="/" element={<WelcomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<GuestLayout />}>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<RequireOnboardingDone />}>

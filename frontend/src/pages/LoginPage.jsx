@@ -31,10 +31,17 @@ function LoginPage() {
   })
 
   return (
-    <Container size="xs" py="xl">
-      <Stack gap="md">
-        <Title order={2}>Logowanie</Title>
-        <Paper withBorder p="lg">
+    <Container size={440} py="xl">
+      <Paper withBorder p="xl">
+        <Stack gap="lg">
+          <div>
+            <Title order={1} fz={{ base: '1.5rem', sm: '2rem' }}>
+              Logowanie
+            </Title>
+            <Text c="dimmed" size="sm" mt={4}>
+              Zaloguj się, aby wrócić do swojej kolekcji.
+            </Text>
+          </div>
           <form onSubmit={form.onSubmit((values) => loginMutation.mutate(values))}>
             <Stack gap="md">
               {loginMutation.error && <Alert color="red">{loginMutation.error.message}</Alert>}
@@ -55,14 +62,14 @@ function LoginPage() {
               </Button>
             </Stack>
           </form>
-        </Paper>
-        <Text size="sm" ta="center">
-          Nie masz konta?{' '}
-          <Anchor component={Link} to="/register">
-            Zarejestruj się
-          </Anchor>
-        </Text>
-      </Stack>
+          <Text size="sm" ta="center">
+            Nie masz konta?{' '}
+            <Anchor component={Link} to="/register">
+              Zarejestruj się
+            </Anchor>
+          </Text>
+        </Stack>
+      </Paper>
     </Container>
   )
 }

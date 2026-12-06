@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Container, Stack, Stepper, Title } from '@mantine/core'
+import { Container, Stack, Stepper } from '@mantine/core'
 import DislikedStep from '../onboarding/DislikedStep.jsx'
 import LikedStep from '../onboarding/LikedStep.jsx'
 import { MAX_DISLIKED, MAX_LIKED } from '../onboarding/rules.js'
 import SummaryStep from '../onboarding/SummaryStep.jsx'
 import { useSaveOnboarding } from '../onboarding/useSaveOnboarding.js'
 import { DEFAULT_LIKE_STRENGTH } from '../shelf/shelfState.js'
+import PageHeader from '../shared/ui/PageHeader.jsx'
+import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 
 function OnboardingPage() {
   const [active, setActive] = useState(0)
@@ -45,9 +47,9 @@ function OnboardingPage() {
   }
 
   return (
-    <Container size="md" py="xl">
+    <Container size={READING_PAGE_WIDTH} py="xl">
+      <PageHeader title="Zacznijmy od Twojego gustu" />
       <Stack gap="lg">
-        <Title order={2}>Zacznijmy od Twojego gustu</Title>
         <Stepper active={active} size="sm">
           <Stepper.Step label="Lubiane" />
           <Stepper.Step label="Nielubiane" />

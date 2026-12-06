@@ -1,12 +1,11 @@
-import { Container, Stack, Text, Title } from '@mantine/core'
+import { Container } from '@mantine/core'
+import PageHeader from '../shared/ui/PageHeader.jsx'
+import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 
 function ComingSoonPage({ title }) {
   return (
-    <Container size="sm" py="xl">
-      <Stack gap="xs">
-        <Title order={2}>{title}</Title>
-        <Text c="dimmed">Ta sekcja jest w przygotowaniu.</Text>
-      </Stack>
+    <Container size={READING_PAGE_WIDTH} py="xl">
+      <PageHeader title={title} subtitle="Ta sekcja jest w przygotowaniu." />
     </Container>
   )
 }

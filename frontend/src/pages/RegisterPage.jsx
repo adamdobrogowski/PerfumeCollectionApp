@@ -59,10 +59,17 @@ function RegisterPage() {
   const error = registerMutation.error
 
   return (
-    <Container size="xs" py="xl">
-      <Stack gap="md">
-        <Title order={2}>Rejestracja</Title>
-        <Paper withBorder p="lg">
+    <Container size={440} py="xl">
+      <Paper withBorder p="xl">
+        <Stack gap="lg">
+          <div>
+            <Title order={1} fz={{ base: '1.5rem', sm: '2rem' }}>
+              Rejestracja
+            </Title>
+            <Text c="dimmed" size="sm" mt={4}>
+              Załóż konto, a potem wskażesz perfumy, które lubisz.
+            </Text>
+          </div>
           <form onSubmit={form.onSubmit((values) => registerMutation.mutate(values))}>
             <Stack gap="md">
               {error && !isFieldError(error) && <Alert color="red">{error.message}</Alert>}
@@ -91,14 +98,14 @@ function RegisterPage() {
               </Button>
             </Stack>
           </form>
-        </Paper>
-        <Text size="sm" ta="center">
-          Masz już konto?{' '}
-          <Anchor component={Link} to="/login">
-            Zaloguj się
-          </Anchor>
-        </Text>
-      </Stack>
+          <Text size="sm" ta="center">
+            Masz już konto?{' '}
+            <Anchor component={Link} to="/login">
+              Zaloguj się
+            </Anchor>
+          </Text>
+        </Stack>
+      </Paper>
     </Container>
   )
 }

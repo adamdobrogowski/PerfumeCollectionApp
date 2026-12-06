@@ -1,28 +1,24 @@
 import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import AccordBadge from '../shared/perfume/AccordBadge.jsx'
-import { GENDER_LABELS, capitalizeFirst } from '../shared/perfume/labels.js'
+import { getPerfumeDetails } from '../shared/perfume/perfumeDetails.js'
 import PerfumeCover from '../shared/perfume/PerfumeCover.jsx'
 
 function PickerRow({ perfume, isSelected, disabled = false, onAdd }) {
-    const details = [
-    GENDER_LABELS[perfume.gender] && capitalizeFirst(GENDER_LABELS[perfume.gender]),
-    perfume.releaseYear,
-    perfume.family.name,
-  ].filter(Boolean)
-
   return (
-    <Paper withBorder p="md" radius="md">
+    <Paper withBorder p="md">
       <Group wrap="nowrap" align="center" gap="md">
-        <PerfumeCover brandName={perfume.brand.name} familyId={perfume.family.id} />
-        <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
-          <Stack gap={0}>
-            <Text size="xs" c="dimmed">
+        <PerfumeCover familyId={perfume.family.id} width={64} height={80} />
+        <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+          <Stack gap={2}>
+            <Text className="app-brand" lineClamp={1}>
               {perfume.brand.name}
             </Text>
-            <Text fw={500}>{perfume.name}</Text>
+            <Text className="app-name" lineClamp={2}>
+              {perfume.name}
+            </Text>
           </Stack>
           <Group gap={6}>
-            {details.map((detail) => (
+            {getPerfumeDetails(perfume).map((detail) => (
               <Badge key={detail} variant="light" color="gray" tt="none" fw={400}>
                 {detail}
               </Badge>
