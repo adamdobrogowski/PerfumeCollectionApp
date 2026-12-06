@@ -11,9 +11,12 @@ async function findNearest(userId, centre, limit) {
     //    ok. 40 wynikow (hnsw.ef_search), co przy LIMIT 90 dawaloby niepelne i przyblizone wyniki.
     // 2) LATERAL ... OFFSET 0 wymusza pobieranie wektora po kluczu glownym. Zwykly JOIN powodowal
     //    pelny przeglad tabeli (ok. 300 ms), ktory nie zostaje w pamieci podrecznej bazy.
-    //    Pobieranie po kluczu daje ok. 70 ms, gdy strony sa w pamieci (pierwsze zapytanie po dluzszej
-    //    przerwie moze byc wolniejsze).
+    //    Pobieranie po kluczu: ok. 110-125 ms na zapytanie, gdy baza jest rozgrzana (pomiar EXPLAIN ANALYZE na
+    //    instancji Supabase Nano, 24 tys. wektorow). Pierwsze zapytanie po przerwie bywa wolniejsze o rzad
+    //    wielkosci (kilka sekund) i nie zalezy od ksztaltu zapytania, tylko od stanu instancji.
     // 3) Dolaczanie marek i rodzin oraz liczenie cosinusa robimy dopiero dla wybranych wierszy.
+    // 4) Rozwazano jedno przejscie po tabeli dla wszystkich centrow naraz (zamiast jednego zapytania na centrum).
+    //    Pomiar: ok. 2x szybciej na cieplo, bez wplywu na wolny start po przerwie, wiec z niego zrezygnowano.
     const { rows } = await getPool().query(
         `SELECT p.perfume_id, p.name, p.gender, p.release_year,
                 b.brand_id, b.name AS brand_name,
