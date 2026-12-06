@@ -1,4 +1,5 @@
-import { Anchor, AppShell, Group } from '@mantine/core'
+import { Anchor, AppShell, Box, Container, Group } from '@mantine/core'
+import { WIDE_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 import { useMediaQuery } from '@mantine/hooks'
 import { Link, Outlet, useLocation } from 'react-router'
 import BottomNav from './BottomNav.jsx'
@@ -24,15 +25,19 @@ function AppLayout() {
       padding="md"
     >
        <AppShell.Header className={classes.header}>
-        <Group h="100%" px="md" gap="md" wrap="nowrap" justify="space-between">
-          <Group gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-            <Anchor component={Link} to="/discover" hiddenFrom="sm" aria-label="PerfumeCollection, strona główna">
-              <BrandMark />
-            </Anchor>
-            {pathname !== '/catalog' && <HeaderSearch />}
-          </Group>
-          <UserMenu />
-        </Group>
+        <Box h="100%" px="md">
+          <Container size={WIDE_PAGE_WIDTH} h="100%" px={{ base: 0, sm: 'md' }}>
+            <Group h="100%" gap="md" wrap="nowrap" justify="space-between">
+              <Group gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
+                <Anchor component={Link} to="/discover" hiddenFrom="sm" aria-label="PerfumeCollection, strona główna">
+                  <BrandMark />
+                </Anchor>
+                {pathname !== '/catalog' && <HeaderSearch />}
+              </Group>
+              <UserMenu />
+            </Group>
+          </Container>
+        </Box>
       </AppShell.Header>
 
       {!isMobile && <SidebarNav />}
