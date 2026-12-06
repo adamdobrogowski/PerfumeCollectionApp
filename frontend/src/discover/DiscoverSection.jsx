@@ -1,22 +1,43 @@
 import { Fragment, useState } from 'react'
-import { Anchor, Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Button, Collapse, Group, SimpleGrid, Stack, Text, Title, useMatches } from '@mantine/core'
 import { Link } from 'react-router'
 import DiscoverCard from './DiscoverCard.jsx'
 import { SECTION_SCROLL_OFFSET, scrollToSection } from './sections.js'
 
-const FIRST_PORTION = 6
+const GRID_COLUMNS = { base: 1, sm: 2, md: 3, xl: 4 }
+const FIRST_PORTION = { base: 6, xl: 8 }
 const NEXT_PORTION = 12
 
+function splitIntoPortions(perfumes, firstCount) {
+  const portions = []
+  for (let start = firstCount; start < perfumes.length; start += NEXT_PORTION) {
+    portions.push(perfumes.slice(start, start + NEXT_PORTION))
+  }
+  return portions
+}
+
+function CardGrid({ perfumes }) {
+  return (
+    <SimpleGrid cols={GRID_COLUMNS} spacing="md">
+      {perfumes.map((perfume) => (
+        <DiscoverCard key={perfume.perfumeId} perfume={perfume} />
+      ))}
+    </SimpleGrid>
+  )
+}
+
 function DiscoverSection({ section, anchorId }) {
-  const [visible, setVisible] = useState(FIRST_PORTION)
-  const shown = section.perfumes.slice(0, visible)
-  const hasMore = visible < section.perfumes.length
-  const canCollapse = shown.length > FIRST_PORTION
+  const [openedPortions, setOpenedPortions] = useState(0)
+  const firstCount = useMatches(FIRST_PORTION)
+  const firstPortion = section.perfumes.slice(0, firstCount)
+  const extraPortions = splitIntoPortions(section.perfumes, firstCount)
+  const hasMore = openedPortions < extraPortions.length
+  const canCollapse = openedPortions > 0
   const basedOn = section.basedOn ?? []
   const otherLikedCount = section.likedCount - basedOn.length
 
   function handleCollapse() {
-    setVisible(FIRST_PORTION)
+    setOpenedPortions(0)
     scrollToSection(anchorId)
   }
 
@@ -53,16 +74,19 @@ function DiscoverSection({ section, anchorId }) {
         )}
       </Stack>
 
-      <SimpleGrid cols={{ base: 1, sm: 2, md: 3, xl: 4 }} spacing="md">
-        {shown.map((perfume) => (
-          <DiscoverCard key={perfume.perfumeId} perfume={perfume} />
+      <Stack gap="md">
+        <CardGrid perfumes={firstPortion} />
+        {extraPortions.map((portion, index) => (
+          <Collapse key={index} expanded={index < openedPortions}>
+            <CardGrid perfumes={portion} />
+          </Collapse>
         ))}
-      </SimpleGrid>
+      </Stack>
 
       {(hasMore || canCollapse) && (
         <Group gap="xs">
           {hasMore && (
-            <Button variant="default" onClick={() => setVisible((current) => current + NEXT_PORTION)}>
+            <Button variant="default" onClick={() => setOpenedPortions((current) => current + 1)}>
               Pokaż więcej
             </Button>
           )}
