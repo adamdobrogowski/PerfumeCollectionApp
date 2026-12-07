@@ -6,7 +6,7 @@ import PerfumeCover from '../shared/perfume/PerfumeCover.jsx'
 import { useConfirmation } from '../shared/useConfirmation.js'
 import LikeLevelMenu from './LikeLevelMenu.jsx'
 import { REMOVE_CONFIRMATIONS } from './shelfConfirmations.js'
-import { withLiked, withoutOpinion, withoutPlacement } from './shelfState.js'
+import { LIKE_LEVELS, withLiked, withoutOpinion, withoutPlacement } from './shelfState.js'
 import { useSaveShelfEntry } from './useSaveShelfEntry.js'
 
 const REMOVE_LABELS = {
@@ -15,12 +15,30 @@ const REMOVE_LABELS = {
   disliked: 'Usuń z Nielubianych',
 }
 
+const PLACEMENT_BADGES = {
+  collection: { label: 'W kolekcji', color: 'bronze' },
+  wishlist: { label: 'Na liście życzeń', color: 'gray' },
+}
+
+function getStatusBadge(entry, sectionId) {
+  const isOpinionView = sectionId === 'liked' || sectionId === 'disliked'
+  if (isOpinionView) return PLACEMENT_BADGES[entry.placement] ?? null
+
+  if (entry.opinion === 'liked') {
+    const level = LIKE_LEVELS.find((item) => item.strength === entry.likeStrength)
+    return { label: level?.label ?? 'Lubiane', color: 'green' }
+  }
+  if (entry.opinion === 'disliked') return { label: 'Nielubiane', color: 'red' }
+  return null
+}
+
 function ShelfCard({ item, sectionId }) {
   const { perfume, entry } = item
   const save = useSaveShelfEntry(perfume.id)
   const busy = save.isPending
   const { ask, modalProps } = useConfirmation()
   const perfumePath = `/perfumes/${perfume.id}`
+  const statusBadge = getStatusBadge(entry, sectionId)
 
   let actions
   if (sectionId === 'liked') {
@@ -64,6 +82,11 @@ function ShelfCard({ item, sectionId }) {
           </Stack>
         </Group>
         <Group gap={6}>
+          {statusBadge && (
+            <Badge variant="outline" color={statusBadge.color} tt="none" fw={400}>
+              {statusBadge.label}
+            </Badge>
+          )}
           {getPerfumeDetails(perfume).map((detail) => (
             <Badge key={detail} variant="light" color="gray" tt="none" fw={400}>
               {detail}
