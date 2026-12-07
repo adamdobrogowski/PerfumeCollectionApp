@@ -210,3 +210,13 @@ Content-Type: application/json
   "password": "Przykladowe-haslo-123",
   "displayName": "WolnyNick_99"
 }
+
+### 34. Test transakcji (ROLLBACK) - e-mail z nieudanego pkt 29, ale wolny nick: oczekuję 201
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "tomasz+nick2@example.com",
+  "password": "Przykladowe-haslo-123",
+  "displayName": "WolnyNick_Test2"
+}
