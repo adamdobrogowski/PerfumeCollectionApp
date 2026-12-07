@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   Anchor,
@@ -22,6 +22,8 @@ import { usePerfume } from '../perfume/usePerfume.js'
 import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 import ShelfActions from '../shelf/ShelfActions.jsx'
 import NoteSection from '../notes/NoteSection.jsx'
+import ReviewSection from '../reviews/ReviewSection.jsx'
+import ReviewFormModal from '../reviews/ReviewFormModal.jsx'
 
 function PerfumeSkeleton() {
   return (
@@ -36,6 +38,8 @@ function PerfumeSkeleton() {
 }
 
 function PerfumeContent({ perfume }) {
+  const [reviewForm, setReviewForm] = useState(null)
+
   return (
     <Stack gap="lg">
       <PerfumeHeader
@@ -57,7 +61,11 @@ function PerfumeContent({ perfume }) {
           <AccordBars accords={perfume.accords} />
         </CardSection>
       </SimpleGrid>
-      <NoteSection perfumeId={perfume.id} />
+      <NoteSection perfumeId={perfume.id} onUseAsReview={setReviewForm} />
+      <ReviewSection perfumeId={perfume.id} onOpenForm={setReviewForm} />
+      {reviewForm && (
+        <ReviewFormModal perfumeId={perfume.id} {...reviewForm} onClose={() => setReviewForm(null)} />
+      )}
     </Stack>
   )
 }
@@ -105,7 +113,7 @@ function PerfumePage() {
   } else if (isPending) {
     content = <PerfumeSkeleton />
   } else {
-    content = <PerfumeContent perfume={data} />
+    content = <PerfumeContent key={data.id} perfume={data} />
   }
 
   return (

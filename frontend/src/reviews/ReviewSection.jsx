@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { Alert, Button, Group, Select, Skeleton, Stack, Text } from '@mantine/core'
+import CardSection from '../perfume/CardSection.jsx'
+import ConfirmModal from '../shared/ConfirmModal.jsx'
+import { useConfirmation } from '../shared/useConfirmation.js'
+import ReviewItem from './ReviewItem.jsx'
+import { DEFAULT_REVIEW_SORT, REVIEW_SORT_OPTIONS, formatReviewCount, reviewToForm } from './reviewRules.js'
+import { useDeleteReview } from './useDeleteReview.js'
+import { useReviews } from './useReviews.js'
+
+const DELETE_CONFIRMATION = {
+  title: 'Usunąć recenzję?',
+  message: 'Twoja recenzja tych perfum zostanie usunięta bezpowrotnie.',
+  confirmLabel: 'Usuń',
+}
+
+function ReviewSection({ perfumeId, onOpenForm }) {
+  const [sort, setSort] = useState(DEFAULT_REVIEW_SORT)
+  const { data, isError, error, refetch, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useReviews(perfumeId, sort)
+  const remove = useDeleteReview(perfumeId)
+  const { ask, modalProps } = useConfirmation()
+
+  let hint
+  let content
+
+  if (!data && isError) {
+    content = (
+      <Alert color="red" title="Nie udało się pobrać recenzji">
+        <Stack gap="xs" align="flex-start">
+          <Text size="sm">{error.message}</Text>
+          <Button variant="default" size="xs" onClick={() => refetch()}>
+            Spróbuj ponownie
+          </Button>
+        </Stack>
+      </Alert>
+    )
+  } else if (!data) {
+    content = <Skeleton height={96} radius="md" />
+  } else {
+    const { myReview, total } = data.pages[0]
+    const others = data.pages.flatMap((page) => page.items)
+    const count = total + (myReview ? 1 : 0)
+    const writeButton = !myReview && (
+      <Button
+        variant="default"
+        size="xs"
+        style={{ alignSelf: 'flex-start' }}
+        onClick={() => onOpenForm(reviewToForm(null))}
+      >
+        Napisz recenzję
+      </Button>
+    )
+
+    if (count === 0) {
+      content = (
+        <Stack gap="xs" align="flex-start">
+          <Text size="sm" c="dimmed">
+            Nikt jeszcze nie napisał recenzji tych perfum. Napisz pierwszą.
+          </Text>
+          {writeButton}
+        </Stack>
+      )
+    } else {
+      hint = formatReviewCount(count)
+      content = (
+        <Stack gap="md">
+          {writeButton}
+          {total >= 2 && (
+            <Group gap="xs" wrap="nowrap">
+              <Text size="sm" c="dimmed">
+                Sortuj według:
+              </Text>
+              <Select
+                aria-label="Sortuj recenzje według"
+                size="xs"
+                w={160}
+                data={REVIEW_SORT_OPTIONS}
+                value={sort}
+                onChange={(next) => next !== null && setSort(next)}
+                allowDeselect={false}
+              />
+            </Group>
+          )}
+          {myReview && (
+            <ReviewItem
+              review={myReview}
+              own
+              busy={remove.isPending}
+              onEdit={() => onOpenForm(reviewToForm(myReview))}
+              onDelete={() => ask(DELETE_CONFIRMATION, () => remove.mutate())}
+            />
+          )}
+          <Stack gap="md" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
+            {others.map((review) => (
+              <ReviewItem key={review.id} review={review} />
+            ))}
+          </Stack>
+          {hasNextPage && !isPlaceholderData && (
+            <Button variant="default" onClick={() => fetchNextPage()} loading={isFetchingNextPage}>
+              Pokaż więcej
+            </Button>
+          )}
+        </Stack>
+      )
+    }
+  }
+
+  return (
+    <>
+      <CardSection title="Recenzje" hint={hint}>
+        {content}
+      </CardSection>
+      <ConfirmModal {...modalProps} />
+    </>
+  )
+}
+
+export default ReviewSection

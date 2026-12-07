@@ -1,42 +1,15 @@
-import { Button, Group, SegmentedControl, Stack, Text, Textarea } from '@mantine/core'
+import { Button, Group, Stack, Text, Textarea } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import ConfirmModal from '../shared/ConfirmModal.jsx'
 import { useConfirmation } from '../shared/useConfirmation.js'
-import {
-  LEVEL_LABELS,
-  LEVEL_OPTIONS,
-  NOTE_MAX_LENGTH,
-  controlToLevel,
-  getNoteLength,
-  getNoteProblem,
-  levelToControl,
-} from './noteRules.js'
+import LevelField from './LevelField.jsx'
+import { NOTE_MAX_LENGTH, getNoteLength, getNoteProblem } from './noteRules.js'
 import { useSaveNote } from './useSaveNote.js'
 
 const DISCARD_CONFIRMATION = {
   title: 'Odrzucić zmiany?',
   message: 'Wprowadzone zmiany w notatce nie zostaną zapisane.',
   confirmLabel: 'Odrzuć',
-}
-
-function LevelField({ label, value, onChange }) {
-  return (
-    <Stack gap={4}>
-      <Text size="sm" fw={500}>
-        {label}
-      </Text>
-      <SegmentedControl
-        size="xs"
-        w="fit-content"
-        data={LEVEL_OPTIONS}
-        value={levelToControl(value)}
-        onChange={(next) => onChange(controlToLevel(next))}
-      />
-      <Text size="xs" c="dimmed">
-        {value === null ? 'Bez oceny' : `${LEVEL_LABELS[value]} (${value}/5)`}
-      </Text>
-    </Stack>
-  )
 }
 
 function NoteForm({ perfumeId, initialNote, onClose }) {
