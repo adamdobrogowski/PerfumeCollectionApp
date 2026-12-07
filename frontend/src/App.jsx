@@ -10,6 +10,7 @@ import OnboardingPage from './pages/OnboardingPage.jsx'
 import PerfumePage from './pages/PerfumePage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ShelfPage from './pages/ShelfPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 import WelcomePage from './pages/WelcomePage.jsx'
 import DiscoverPage from './pages/DiscoverPage.jsx'
 import MatchesPage from './pages/MatchesPage.jsx'
@@ -39,7 +40,7 @@ function App() {
             <Route path="/shelf" element={<ShelfPage />} />
             <Route path="/feed" element={<ComingSoonPage title="Tablica" />} />
             <Route path="/profile" element={<ComingSoonPage title="Profil" />} />
-            <Route path="/settings" element={<ComingSoonPage title="Ustawienia konta" />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
         <Route element={<RequireOnboardingPending />}>

@@ -24,3 +24,11 @@ export async function register(email, password, displayName) {
 export function logout() {
   return apiFetch('/auth/logout', { method: 'POST' })
 }
+
+export function changePassword(currentPassword, newPassword) {
+  return apiFetch('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } })
+}
+
+export function deleteAccount(password) {
+  return apiFetch('/auth/delete-account', { method: 'POST', body: { password } })
+}
