@@ -1,0 +1,24 @@
+.row {
+  position: relative;
+}
+
+.cardLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.row:has(.cardLink:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.above {
+  position: relative;
+  z-index: 1;
+}

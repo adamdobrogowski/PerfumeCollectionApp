@@ -4,7 +4,7 @@ const { getPool } = require('../../db');
 
 async function loadCandidate(perfumeId) {
     const { rows } = await getPool().query(
-        `SELECT p.perfume_id, p.name,
+        `SELECT p.perfume_id, p.name, p.gender,
                 b.brand_id, b.name AS brand_name,
                 sf.cluster_id AS subfamily_id, sf.name AS subfamily_name,
                 f.cluster_id AS family_id, f.name AS family_name,
@@ -24,6 +24,7 @@ async function loadCandidate(perfumeId) {
     return {
         perfumeId: row.perfume_id,
         name: row.name,
+        gender: row.gender,
         brand: { id: row.brand_id, name: row.brand_name },
         subfamily: { id: row.subfamily_id, name: row.subfamily_name },
         family: { id: row.family_id, name: row.family_name },

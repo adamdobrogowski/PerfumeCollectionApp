@@ -22,10 +22,11 @@ function AccordBars({ accords }) {
     <Stack gap={6}>
       {sorted.map((accord, index) => {
         const { main, other } = getDisplayName(accord)
+        const tooltip = `Pokaż w katalogu perfumy z akordem „${main}”`
         return (
           <Tooltip
             key={accord.id}
-            label={`Pokaż w katalogu perfumy z akordem „${main}”`}
+            label={accord.shared ? `Akord wspólny dla obu perfum. ${tooltip}` : tooltip}
             openDelay={300}
             position="top-start"
             withArrow
@@ -33,9 +34,10 @@ function AccordBars({ accords }) {
             <Box
               component={Link}
               to={`/catalog?accords=${accord.id}`}
-              className={classes.bar}
+              className={accord.shared ? `${classes.bar} ${classes.shared}` : classes.bar}
               style={{ ...getAccordStyle(accord.name), width: `${100 - index * step}%` }}
             >
+              {accord.shared && <span aria-hidden="true">✓</span>}
               <span className={classes.name}>{main}</span>
               {other && <span className={classes.other}>{other}</span>}
             </Box>

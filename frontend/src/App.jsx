@@ -10,16 +10,24 @@ import OnboardingPage from './pages/OnboardingPage.jsx'
 import PerfumePage from './pages/PerfumePage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ShelfPage from './pages/ShelfPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 import WelcomePage from './pages/WelcomePage.jsx'
 import DiscoverPage from './pages/DiscoverPage.jsx'
+import MatchesPage from './pages/MatchesPage.jsx'
+import ComparePage from './pages/ComparePage.jsx'
+import GuestLayout from './layout/GuestLayout.jsx'
+import { useFontScale } from './shared/useFontScale.js'
 
 function App() {
+  useFontScale()
   return (
     <Routes>
       <Route element={<RequireGuest />}>
-        <Route path="/" element={<WelcomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<GuestLayout />}>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<RequireOnboardingDone />}>
@@ -27,10 +35,12 @@ function App() {
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/perfumes/:id" element={<PerfumePage />} />
+            <Route path="/perfumes/:id/matches" element={<MatchesPage />} />
+            <Route path="/perfumes/:id/compare/:otherId" element={<ComparePage />} />
             <Route path="/shelf" element={<ShelfPage />} />
             <Route path="/feed" element={<ComingSoonPage title="Tablica" />} />
             <Route path="/profile" element={<ComingSoonPage title="Profil" />} />
-            <Route path="/settings" element={<ComingSoonPage title="Ustawienia konta" />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
         <Route element={<RequireOnboardingPending />}>

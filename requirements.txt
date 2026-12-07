@@ -1,7 +1,5 @@
 # Biblioteki Pythona do notatnikow (embeddings, clustering, export_DB). Python 3.12.
 # Instalacja: pip install -r requirements.txt
-# Uwaga: wersje nie sa przypiete. Po uruchomieniu notatnikow u wlasciciela projektu wygeneruj dokladne
-# wersje poleceniem `pip freeze > requirements.txt` - wyniki klasteryzacji moga zalezec od wersji bibliotek.
 numpy
 pandas
 scipy

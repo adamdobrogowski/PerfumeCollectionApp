@@ -4,11 +4,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { login } from '../api/auth.js'
 import { CURRENT_USER_KEY } from '../auth/useCurrentUser.js'
+import { clearUserData } from '../auth/clearUserData.js'
+import { prefetchDiscover } from '../discover/useDiscover.js'
 
 function LoginPage() {
   const queryClient = useQueryClient()
 
-  // Walidacja po stronie przeglądarki tylko przyspiesza informację o błędzie. Decyduje backend.
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: { email: '', password: '' },
@@ -20,15 +21,27 @@ function LoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: ({ email, password }) => login(email, password),
-    // Zapisanie użytkownika w pamięci wystarcza: RequireGuest zauważy zmianę i przekieruje dalej.
-    onSuccess: (user) => queryClient.setQueryData(CURRENT_USER_KEY, user),
+    onSuccess: (user) => {
+      clearUserData(queryClient)
+      queryClient.setQueryData(CURRENT_USER_KEY, user)
+      if (user?.onboardingCompleted) {
+        prefetchDiscover(queryClient)
+      }
+    },
   })
 
   return (
-    <Container size="xs" py="xl">
-      <Stack gap="md">
-        <Title order={2}>Logowanie</Title>
-        <Paper withBorder p="lg">
+    <Container size={440} py="xl">
+      <Paper withBorder p="xl">
+        <Stack gap="lg">
+          <div>
+            <Title order={1} fz={{ base: '1.5rem', sm: '2rem' }}>
+              Logowanie
+            </Title>
+            <Text c="dimmed" size="sm" mt={4}>
+              Zaloguj się, aby wrócić do swojej kolekcji.
+            </Text>
+          </div>
           <form onSubmit={form.onSubmit((values) => loginMutation.mutate(values))}>
             <Stack gap="md">
               {loginMutation.error && <Alert color="red">{loginMutation.error.message}</Alert>}
@@ -49,14 +62,14 @@ function LoginPage() {
               </Button>
             </Stack>
           </form>
-        </Paper>
-        <Text size="sm" ta="center">
-          Nie masz konta?{' '}
-          <Anchor component={Link} to="/register">
-            Zarejestruj się
-          </Anchor>
-        </Text>
-      </Stack>
+          <Text size="sm" ta="center">
+            Nie masz konta?{' '}
+            <Anchor component={Link} to="/register">
+              Zarejestruj się
+            </Anchor>
+          </Text>
+        </Stack>
+      </Paper>
     </Container>
   )
 }

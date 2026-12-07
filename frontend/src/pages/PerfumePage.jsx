@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   Anchor,
@@ -19,41 +19,53 @@ import { parseId } from '../catalog/filters/filters.js'
 import NotesPyramid from '../perfume/NotesPyramid.jsx'
 import PerfumeHeader from '../perfume/PerfumeHeader.jsx'
 import { usePerfume } from '../perfume/usePerfume.js'
+import { READING_PAGE_WIDTH } from '../shared/ui/pageWidth.js'
 import ShelfActions from '../shelf/ShelfActions.jsx'
 import NoteSection from '../notes/NoteSection.jsx'
+import ReviewSection from '../reviews/ReviewSection.jsx'
+import ReviewFormModal from '../reviews/ReviewFormModal.jsx'
 
 function PerfumeSkeleton() {
   return (
-    <Stack gap="md">
-      <Skeleton height={172} radius="md" />
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-        <Skeleton height={220} radius="md" />
-        <Skeleton height={220} radius="md" />
+    <Stack gap="lg">
+      <Skeleton height={230} radius="md" />
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+        <Skeleton height={260} radius="md" />
+        <Skeleton height={260} radius="md" />
       </SimpleGrid>
     </Stack>
   )
 }
 
 function PerfumeContent({ perfume }) {
-  const { subfamily } = perfume
+  const [reviewForm, setReviewForm] = useState(null)
 
   return (
-    <Stack gap="md">
-      <PerfumeHeader perfume={perfume} actions={<ShelfActions perfumeId={perfume.id} />} />
-      <CardSection title={`O stylu zapachu: ${subfamily.name}`}>
-        <Text size="sm" c={subfamily.description ? undefined : 'dimmed'}>
-          {subfamily.description ?? 'Brak opisu tej podrodziny.'}
-        </Text>
-      </CardSection>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-        <CardSection title="Akordy" hint="Od najbardziej wyczuwalnego. Długość paska pokazuje tylko kolejność.">
-          <AccordBars accords={perfume.accords} />
-        </CardSection>
+    <Stack gap="lg">
+      <PerfumeHeader
+        perfume={perfume}
+        actions={
+          <Stack gap="xs" align="flex-start">
+            <ShelfActions perfumeId={perfume.id} />
+            <Button component={Link} to={`/perfumes/${perfume.id}/matches`} variant="light" size="xs">
+              Znajdź zamienniki
+            </Button>
+          </Stack>
+        }
+      />
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         <CardSection title="Piramida nut" hint="Nazwa główna to nuta ogólna, obok dokładniejsze nuty.">
           <NotesPyramid notes={perfume.notes} />
         </CardSection>
+        <CardSection title="Akordy" hint="Od najbardziej wyczuwalnego. Długość paska pokazuje tylko kolejność.">
+          <AccordBars accords={perfume.accords} />
+        </CardSection>
       </SimpleGrid>
-      <NoteSection perfumeId={perfume.id} />
+      <NoteSection perfumeId={perfume.id} onUseAsReview={setReviewForm} />
+      <ReviewSection perfumeId={perfume.id} onOpenForm={setReviewForm} />
+      {reviewForm && (
+        <ReviewFormModal perfumeId={perfume.id} {...reviewForm} onClose={() => setReviewForm(null)} />
+      )}
     </Stack>
   )
 }
@@ -101,11 +113,11 @@ function PerfumePage() {
   } else if (isPending) {
     content = <PerfumeSkeleton />
   } else {
-    content = <PerfumeContent perfume={data} />
+    content = <PerfumeContent key={data.id} perfume={data} />
   }
 
   return (
-    <Container size="md" py="xl">
+    <Container size={READING_PAGE_WIDTH} py="xl">
       <Stack gap="md">
         <Group gap="sm">
           <Button variant="subtle" size="compact-sm" ml={-8} onClick={handleBack}>

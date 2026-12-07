@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { Alert, Badge, Button, Group, Modal, Skeleton, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import CardSection from '../perfume/CardSection.jsx'
+import { DEFAULT_REVIEW_SORT, noteToReviewForm } from '../reviews/reviewRules.js'
+import { useReviews } from '../reviews/useReviews.js'
 import { useShelfEntry } from '../shelf/useShelfEntry.js'
 import NoteForm from './NoteForm.jsx'
 import { LEVEL_LABELS } from './noteRules.js'
 import { useDeleteNote } from './useDeleteNote.js'
 import { useNote } from './useNote.js'
 
-function NoteView({ note, canEdit, onEdit, onDelete }) {
+function NoteView({ note, canEdit, canUseAsReview, onEdit, onUseAsReview, onDelete }) {
   const levels = [
     note.longevity !== null && `Trwałość: ${LEVEL_LABELS[note.longevity]}`,
     note.projection !== null && `Projekcja: ${LEVEL_LABELS[note.projection]}`,
@@ -38,6 +40,9 @@ function NoteView({ note, canEdit, onEdit, onDelete }) {
             Edytuj
           </Button>
         )}
+        <Button variant="light" size="xs" disabled={!canUseAsReview} onClick={onUseAsReview}>
+          Użyj jako recenzji
+        </Button>
         <Button variant="subtle" color="red" size="xs" onClick={onDelete}>
           Usuń
         </Button>
@@ -46,9 +51,10 @@ function NoteView({ note, canEdit, onEdit, onDelete }) {
   )
 }
 
-function NoteSection({ perfumeId }) {
+function NoteSection({ perfumeId, onUseAsReview }) {
   const noteQuery = useNote(perfumeId)
   const shelfQuery = useShelfEntry(perfumeId)
+  const reviewsQuery = useReviews(perfumeId, DEFAULT_REVIEW_SORT)
   const remove = useDeleteNote(perfumeId)
   const [editing, setEditing] = useState(false)
   const [confirmOpened, confirm] = useDisclosure(false)
@@ -77,7 +83,14 @@ function NoteSection({ perfumeId }) {
       content = <NoteForm perfumeId={perfumeId} initialNote={note} onClose={() => setEditing(false)} />
     } else if (note) {
       content = (
-        <NoteView note={note} canEdit={onShelf} onEdit={() => setEditing(true)} onDelete={confirm.open} />
+        <NoteView
+          note={note}
+          canEdit={onShelf}
+          canUseAsReview={Boolean(reviewsQuery.data)}
+          onEdit={() => setEditing(true)}
+          onUseAsReview={() => onUseAsReview(noteToReviewForm(note, reviewsQuery.data.pages[0].myReview))}
+          onDelete={confirm.open}
+        />
       )
     } else if (onShelf) {
       content = (

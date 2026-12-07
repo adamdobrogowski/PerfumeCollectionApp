@@ -10,7 +10,7 @@ function LikedList({ items, onChangeStrength, onRemove }) {
         <Paper key={perfume.id} withBorder p="sm" radius="md">
           <Group justify="space-between" gap="sm" wrap="wrap">
             <Stack gap={0} style={{ flex: 1, minWidth: 140 }}>
-              <Text size="xs" c="dimmed">
+              <Text className="app-brand">
                 {perfume.brand.name}
               </Text>
               <Text fw={500}>{perfume.name}</Text>

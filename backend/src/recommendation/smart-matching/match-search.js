@@ -1,10 +1,7 @@
 // Smart Matching: zapytanie o perfumy podobne do wzorca, z filtrami.
-
 const { getPool } = require('../../db');
 const { MATCH_PAGE_SIZE, MATCH_MIN_COSINE } = require('../config');
 
-// Buduje tekst SQL i liste parametrow dla jednej strony wynikow.
-// source: { perfumeId, brandId } wzorca; request: wynik parseMatchRequest (pole value).
 function buildMatchQuery(userId, source, request) {
     const values = [];
     const add = (value) => {
@@ -16,7 +13,6 @@ function buildMatchQuery(userId, source, request) {
 
     const conditions = [`p.perfume_id <> ${sourceId}`];
 
-    // Prog podobienstwa. Wektory maja dlugosc 1, wiec cosinus = -(iloczyn skalarny), a operator <#> zwraca iloczyn ze znakiem minus.
     conditions.push(`(x.embedding <#> (SELECT embedding FROM src)) <= ${add(-MATCH_MIN_COSINE)}`);
 
     if (request.excludeSameBrand) {
@@ -25,8 +21,8 @@ function buildMatchQuery(userId, source, request) {
     if (request.brandIds.length > 0) {
         conditions.push(`p.brand_id = ANY(${add(request.brandIds)}::int[])`);
     }
-    if (request.gender !== null) {
-        conditions.push(`p.gender = ANY(${add([...new Set([request.gender, 'unisex'])])}::gender_t[])`);
+    if (request.genders.length > 0) {
+        conditions.push(`p.gender = ANY(${add(request.genders)}::gender_t[])`);
     }
     if (request.hideKnown) {
         conditions.push(
@@ -34,7 +30,6 @@ function buildMatchQuery(userId, source, request) {
         );
     }
 
-    // Nuty: kazda wybrana nuta to osobne EXISTS (patrz komentarz w catalog/perfume-search.js), warunki lacza sie przez AND.
     for (const note of request.notes.include) {
         conditions.push(
             note.kind === 'general'
@@ -59,7 +54,6 @@ function buildMatchQuery(userId, source, request) {
         );
     }
 
-    // Akordy: akord liczy sie, gdy jest na pozycji nie dalszej niz maxRank (1, 3 lub 5); wykluczenie dziala tak samo.
     for (const accord of request.accords.include) {
         conditions.push(
             `EXISTS (SELECT 1 FROM perfume_accords pa
@@ -78,9 +72,6 @@ function buildMatchQuery(userId, source, request) {
     const limit = add(MATCH_PAGE_SIZE + 1);
     const offset = add(request.offset);
 
-    // Ranking idzie po iloczynie skalarnym ip (bez indeksu HNSW, wektor pobierany po kluczu: LATERAL ... OFFSET 0),
-    // a cosinus liczymy dopiero dla wybranych wierszy. Zewnetrzne sortowanie powtarza kolejnosc z rankingu (ip, perfume_id),
-    // zeby strony nie zachodzily na siebie.
     const sql = `WITH src AS (SELECT embedding FROM perfume_embeddings WHERE perfume_id = ${sourceId})
         SELECT p.perfume_id, p.name, p.gender, p.release_year,
                b.brand_id, b.name AS brand_name,

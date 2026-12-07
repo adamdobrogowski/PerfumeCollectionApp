@@ -1,0 +1,19 @@
+.sticky {
+  position: sticky;
+  top: var(--app-shell-header-height, 60px);
+  z-index: 10;
+  padding-block: 8px;
+  background: var(--mantine-color-body);
+}
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+  padding: 10px 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-left: 4px solid var(--shelf-accent, var(--app-border-strong));
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-subtle);
+}

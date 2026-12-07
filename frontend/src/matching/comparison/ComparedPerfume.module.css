@@ -1,0 +1,14 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+}
+
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 62em) {
+    .column {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+}
