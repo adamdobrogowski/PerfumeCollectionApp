@@ -23,7 +23,7 @@ function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdm
               Twoja recenzja
             </Badge>
           )}
-          {onAdminDelete && (
+          {!own && onAdminDelete && (
           <Group gap="xs">
             <Button variant="subtle" color="red" size="xs" disabled={busy} onClick={onAdminDelete}>
               Usuń jako administrator
