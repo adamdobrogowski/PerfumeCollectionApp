@@ -1,8 +1,8 @@
 import { Button, Center, Loader, Stack, Text } from '@mantine/core'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useCurrentUser } from './useCurrentUser.js'
+import ForbiddenPage from '../pages/ForbiddenPage.jsx'
 
-// Ekran na czas pierwszego sprawdzania sesji oraz gdy backend jest niedostępny.
 function SessionCheckScreen({ error, onRetry }) {
   return (
     <Center h="100vh">
@@ -26,7 +26,6 @@ function useSessionState() {
   return { ...query, isChecking }
 }
 
-// Wpuszcza tylko zalogowanych. Gość trafia na /login, a po zalogowaniu wraca pod adres, który chciał otworzyć.
 export function RequireAuth() {
   const { data: user, isChecking, error, refetch } = useSessionState()
   const location = useLocation()
@@ -40,7 +39,6 @@ export function RequireAuth() {
   return <Outlet />
 }
 
-// Wpuszcza tylko gości. Zalogowany użytkownik trafia pod zapamiętany adres albo do panelu Odkrywaj.
 export function RequireGuest() {
   const { data: user, isChecking, error, refetch } = useSessionState()
   const location = useLocation()
@@ -54,7 +52,6 @@ export function RequireGuest() {
   return <Outlet />
 }
 
-// Sprawdzamy dokładnie false: brak pola nie powinien wyrzucać nikogo z aplikacji.
 export function RequireOnboardingDone() {
   const { data: user } = useCurrentUser()
 
@@ -64,12 +61,20 @@ export function RequireOnboardingDone() {
   return <Outlet />
 }
 
-// Wpuszcza na /onboarding tylko użytkowników z nieukończonym onboardingiem. Pozostali wracają do Odkrywaj. 
 export function RequireOnboardingPending() {
   const { data: user } = useCurrentUser()
 
   if (user.onboardingCompleted !== false) {
     return <Navigate to="/discover" replace />
+  }
+  return <Outlet />
+}
+
+export function RequireAdmin() {
+  const { data: user } = useCurrentUser()
+
+  if (user.role !== 'admin') {
+    return <ForbiddenPage />
   }
   return <Outlet />
 }

@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { RequireAuth, RequireGuest, RequireOnboardingDone, RequireOnboardingPending } from './auth/guards.jsx'
+import { RequireAdmin, RequireAuth, RequireGuest, RequireOnboardingDone, RequireOnboardingPending } from './auth/guards.jsx'
 import AppLayout from './layout/AppLayout.jsx'
 import OnboardingLayout from './layout/OnboardingLayout.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
@@ -17,6 +17,7 @@ import MatchesPage from './pages/MatchesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import GuestLayout from './layout/GuestLayout.jsx'
 import { useFontScale } from './shared/useFontScale.js'
+import AdminPage from './pages/AdminPage.jsx'
 
 function App() {
   useFontScale()
@@ -41,6 +42,10 @@ function App() {
             <Route path="/feed" element={<ComingSoonPage title="Tablica" />} />
             <Route path="/profile" element={<ComingSoonPage title="Profil" />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route element={<RequireAdmin />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
           </Route>
         </Route>
         <Route element={<RequireOnboardingPending />}>

@@ -2,7 +2,7 @@ import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import { LEVEL_LABELS } from '../notes/noteRules.js'
 import ReviewStars from './ReviewStars.jsx'
 
-function ReviewItem({ review, own = false, busy = false, onEdit, onDelete }) {
+function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdminDelete }) {
   const levels = [
     review.longevity !== null && `Trwałość: ${LEVEL_LABELS[review.longevity]}`,
     review.projection !== null && `Projekcja: ${LEVEL_LABELS[review.projection]}`,
@@ -23,6 +23,13 @@ function ReviewItem({ review, own = false, busy = false, onEdit, onDelete }) {
               Twoja recenzja
             </Badge>
           )}
+          {onAdminDelete && (
+          <Group gap="xs">
+            <Button variant="subtle" color="red" size="xs" disabled={busy} onClick={onAdminDelete}>
+              Usuń jako administrator
+            </Button>
+          </Group>
+        )}
         </Group>
         <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
           {review.body}

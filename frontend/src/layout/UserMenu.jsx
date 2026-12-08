@@ -26,6 +26,11 @@ function UserMenu() {
         <Menu.Item component={Link} to="/settings" leftSection={<AppIcon name="settings" size={16} />}>
           Ustawienia konta
         </Menu.Item>
+        {user.role === 'admin' && (
+          <Menu.Item component={Link} to="/admin" leftSection={<AppIcon name="shield" size={16} />}>
+            Panel administratora
+          </Menu.Item>
+        )}
         <Menu.Item
           leftSection={<AppIcon name={isLight ? 'moon' : 'sun'} size={16} />}
           onClick={() => setColorScheme(isLight ? 'dark' : 'light')}
