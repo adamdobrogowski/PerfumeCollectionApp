@@ -17,6 +17,7 @@ import MatchesPage from './pages/MatchesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import GuestLayout from './layout/GuestLayout.jsx'
 import { useFontScale } from './shared/useFontScale.js'
+import FeedPage from './pages/FeedPage.jsx'
 
 function App() {
   useFontScale()
@@ -38,7 +39,7 @@ function App() {
             <Route path="/perfumes/:id/matches" element={<MatchesPage />} />
             <Route path="/perfumes/:id/compare/:otherId" element={<ComparePage />} />
             <Route path="/shelf" element={<ShelfPage />} />
-            <Route path="/feed" element={<ComingSoonPage title="Tablica" />} />
+            <Route path="/feed" element={<FeedPage />} />
             <Route path="/profile" element={<ComingSoonPage title="Profil" />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
