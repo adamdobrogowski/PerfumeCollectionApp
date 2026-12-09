@@ -1,0 +1,130 @@
+@baseUrl = http://localhost:8080/api/v1
+# Wklej id konta administratora (z GET /auth/me) i id TESTOWEGO konta do blokowania.
+@adminUserId = 1bb2dab5-02bc-489d-bb9c-c0cf6c3338c9
+@targetUserId = 7cc72c5d-f6b7-4041-90c8-2b7430108def
+
+# Id perfum do recenzji testowej (musi istnieć) i id tej recenzji (wklej po teście 23).
+@perfumeId = 1
+@reviewId = 0
+
+### 1. Logowanie zwykłym użytkownikiem (nie adminem): oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test5@example.com",
+  "password": "Przykladowe-haslo-123"
+}
+
+### 2. Lista użytkowników jako zwykły użytkownik: oczekuję 403
+GET {{baseUrl}}/admin/users
+
+### 3. Blokada jako zwykły użytkownik: oczekuję 403
+PUT {{baseUrl}}/admin/users/{{targetUserId}}/block
+
+### 4. Logowanie jako administrator: oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+### 5. Lista użytkowników: oczekuję 200, items z licznikami, total, bez pola email
+GET {{baseUrl}}/admin/users
+
+### 6. Wyszukiwanie po fragmencie nicku i filtr aktywnych: oczekuję 200
+GET {{baseUrl}}/admin/users?q=nick&status=active&limit=5
+
+### 7. Zły status: oczekuję 400
+GET {{baseUrl}}/admin/users?status=zly
+
+### 8. Limit poza zakresem: oczekuję 400
+GET {{baseUrl}}/admin/users?limit=0
+
+### 9. Blokada z błędnym id: oczekuję 400
+PUT {{baseUrl}}/admin/users/to-nie-uuid/block
+
+### 10. Blokada nieistniejącego konta: oczekuję 404
+PUT {{baseUrl}}/admin/users/00000000-0000-4000-8000-000000000000/block
+
+### 11. Blokada własnego konta: oczekuję 403
+PUT {{baseUrl}}/admin/users/{{adminUserId}}/block
+
+### 12. Blokada konta testowego: oczekuję 200, isBlocked: true i blockedAt
+PUT {{baseUrl}}/admin/users/{{targetUserId}}/block
+
+### 13. To samo ponownie (idempotencja): oczekuję 200 z tym samym blockedAt
+PUT {{baseUrl}}/admin/users/{{targetUserId}}/block
+
+### 14. Filtr zablokowanych: oczekuję 200 i konto testowe na liście
+GET {{baseUrl}}/admin/users?status=blocked
+
+### 15. Odblokowanie: oczekuję 200, isBlocked: false i blockedAt: null
+DELETE {{baseUrl}}/admin/users/{{targetUserId}}/block
+
+### 16. Odblokowanie ponowne (idempotencja): oczekuję 200
+DELETE {{baseUrl}}/admin/users/{{targetUserId}}/block
+
+### 17. Odblokowanie nieistniejącego konta: oczekuję 404
+DELETE {{baseUrl}}/admin/users/00000000-0000-4000-8000-000000000000/block
+
+### 18. Logowanie zwykłym użytkownikiem (dane jak w pkt 1): oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test5@example.com",
+  "password": "Przykladowe-haslo-123"
+}
+
+### 19. Recenzja testowa (do usunięcia w pkt 29): oczekuję 200
+PUT {{baseUrl}}/perfumes/{{perfumeId}}/reviews/me
+Content-Type: application/json
+
+{
+  "rating": 3,
+  "longevity": 3,
+  "projection": 3,
+  "body": "Recenzja testowa do usunięcia przez administratora."
+}
+
+### 20. Lista recenzji jako zwykły użytkownik: oczekuję 403
+GET {{baseUrl}}/admin/reviews
+
+### 21. Usunięcie recenzji jako zwykły użytkownik: oczekuję 403
+DELETE {{baseUrl}}/admin/reviews/1
+
+### 22. Logowanie jako administrator (dane jak w pkt 4): oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+### 23. Lista recenzji: oczekuję 200, najnowsze pierwsze, recenzja testowa na górze; skopiuj jej id do @reviewId
+GET {{baseUrl}}/admin/reviews
+
+### 24. Filtr po nicku autora: oczekuję 200 i tylko recenzje pasującego autora
+GET {{baseUrl}}/admin/reviews?q=adamdobrogowski&limit=5
+
+### 25. Limit poza zakresem: oczekuję 400
+GET {{baseUrl}}/admin/reviews?limit=0
+
+### 26. Offset nie jest liczbą: oczekuję 400
+GET {{baseUrl}}/admin/reviews?offset=abc
+
+### 27. Błędne id przy usuwaniu: oczekuję 400
+DELETE {{baseUrl}}/admin/reviews/abc
+
+### 28. Nieistniejąca recenzja: oczekuję 404
+DELETE {{baseUrl}}/admin/reviews/999999999
+
+### 29. Usunięcie recenzji testowej: oczekuję 204 (bez treści)
+DELETE {{baseUrl}}/admin/reviews/3
+
+### 30. Ponowne usunięcie tej samej: oczekuję 404
+DELETE {{baseUrl}}/admin/reviews/3

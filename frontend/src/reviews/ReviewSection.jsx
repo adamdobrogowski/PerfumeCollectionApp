@@ -7,6 +7,8 @@ import ReviewItem from './ReviewItem.jsx'
 import { DEFAULT_REVIEW_SORT, REVIEW_SORT_OPTIONS, formatReviewCount, reviewToForm } from './reviewRules.js'
 import { useDeleteReview } from './useDeleteReview.js'
 import { useReviews } from './useReviews.js'
+import { useDeleteAdminReview } from '../admin/useDeleteAdminReview.js'
+import { useCurrentUser } from '../auth/useCurrentUser.js'
 
 const DELETE_CONFIRMATION = {
   title: 'Usunąć recenzję?',
@@ -14,11 +16,22 @@ const DELETE_CONFIRMATION = {
   confirmLabel: 'Usuń',
 }
 
+function buildAdminDeleteConfirmation(review) {
+  return {
+    title: 'Usunąć recenzję jako administrator?',
+    message: `Recenzja użytkownika ${review.author.displayName} zostanie usunięta bezpowrotnie. Autor nie zostanie o tym powiadomiony.`,
+    confirmLabel: 'Usuń',
+  }
+}
+
 function ReviewSection({ perfumeId, onOpenForm }) {
   const [sort, setSort] = useState(DEFAULT_REVIEW_SORT)
   const { data, isError, error, refetch, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useReviews(perfumeId, sort)
   const remove = useDeleteReview(perfumeId)
+  const { data: currentUser } = useCurrentUser()
+  const isAdmin = currentUser?.role === 'admin'
+  const adminRemove = useDeleteAdminReview()
   const { ask, modalProps } = useConfirmation()
 
   let hint
@@ -93,7 +106,16 @@ function ReviewSection({ perfumeId, onOpenForm }) {
           )}
           <Stack gap="md" style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
             {others.map((review) => (
-              <ReviewItem key={review.id} review={review} />
+              <ReviewItem
+                key={review.id}
+                review={review}
+                busy={adminRemove.isPending && adminRemove.variables === review.id}
+                onAdminDelete={
+                  isAdmin
+                    ? () => ask(buildAdminDeleteConfirmation(review), () => adminRemove.mutate(review.id))
+                    : undefined
+                }
+              />
             ))}
           </Stack>
           {hasNextPage && !isPlaceholderData && (

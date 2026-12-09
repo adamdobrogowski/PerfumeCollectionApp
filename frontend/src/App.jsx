@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { RequireAuth, RequireGuest, RequireOnboardingDone, RequireOnboardingPending } from './auth/guards.jsx'
+import { RequireAdmin, RequireAuth, RequireGuest, RequireOnboardingDone, RequireOnboardingPending } from './auth/guards.jsx'
 import AppLayout from './layout/AppLayout.jsx'
 import OnboardingLayout from './layout/OnboardingLayout.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
@@ -17,7 +17,11 @@ import MatchesPage from './pages/MatchesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import GuestLayout from './layout/GuestLayout.jsx'
 import { useFontScale } from './shared/useFontScale.js'
+<<<<<<< HEAD
 import FeedPage from './pages/FeedPage.jsx'
+=======
+import AdminPage from './pages/AdminPage.jsx'
+>>>>>>> 608c3436a4af28d8bb375bb7eb5534aad73b7f7f
 
 function App() {
   useFontScale()
@@ -42,6 +46,10 @@ function App() {
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/profile" element={<ComingSoonPage title="Profil" />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route element={<RequireAdmin />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
           </Route>
         </Route>
         <Route element={<RequireOnboardingPending />}>
