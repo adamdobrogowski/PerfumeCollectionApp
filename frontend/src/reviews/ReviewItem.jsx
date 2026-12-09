@@ -1,8 +1,9 @@
 import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
+import { Link } from 'react-router'
 import { LEVEL_LABELS } from '../notes/noteRules.js'
 import ReviewStars from './ReviewStars.jsx'
 
-function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdminDelete }) {
+function ReviewItem({ review, own = false, busy = false, onEdit, onDelete }) {
   const levels = [
     review.longevity !== null && `Trwałość: ${LEVEL_LABELS[review.longevity]}`,
     review.projection !== null && `Projekcja: ${LEVEL_LABELS[review.projection]}`,
@@ -23,13 +24,6 @@ function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdm
               Twoja recenzja
             </Badge>
           )}
-          {!own && onAdminDelete && (
-          <Group gap="xs">
-            <Button variant="subtle" color="red" size="xs" disabled={busy} onClick={onAdminDelete}>
-              Usuń jako administrator
-            </Button>
-          </Group>
-        )}
         </Group>
         <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
           {review.body}
@@ -44,7 +38,24 @@ function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdm
           </Group>
         )}
         <Text size="xs" c="dimmed">
-          {own ? `Dodano ${date}` : `${review.author.displayName} · ${date}`}
+          {own ? (
+            `Dodano ${date}`
+          ) : review.author?.id ? (
+            <>
+              <Text
+                component={Link}
+                to={`/profiles/${review.author.id}`}
+                inherit
+                fw={500}
+                style={{ textDecoration: 'none', color: 'inherit' }}
+              >
+                {review.author.displayName}
+              </Text>
+              {` · ${date}`}
+            </>
+          ) : (
+            `${review.author.displayName} · ${date}`
+          )}
         </Text>
         {own && (
           <Group gap="xs">

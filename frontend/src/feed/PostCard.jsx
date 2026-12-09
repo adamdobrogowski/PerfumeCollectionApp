@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Badge, Button, Group, Modal, Paper, Stack, Text, Textarea } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import { Link } from 'react-router'
 import { ApiError } from '../api/client.js'
 import {
@@ -12,13 +13,19 @@ import PostCommentsSection from './PostCommentsSection.jsx'
 import PostEditsModal from './PostEditsModal.jsx'
 import { useDeletePost, useEditPost, useVotePost } from './usePostMutations.js'
 
-function PostCard({ post, currentUserId = null, isAdmin = false }) {
+function PostCard({
+  post,
+  currentUserId = null,
+  isAdmin = false,
+  defaultCommentsOpen = false,
+  onDeleted = null,
+}) {
   const [editing, setEditing] = useState(false)
   const [editBody, setEditBody] = useState(post.body)
   const [editError, setEditError] = useState(null)
   const [editsModalOpen, setEditsModalOpen] = useState(false)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
-  const [commentsOpen, setCommentsOpen] = useState(false)
+  const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen)
 
   const editMutation = useEditPost()
   const deleteMutation = useDeletePost()
@@ -36,6 +43,16 @@ function PostCard({ post, currentUserId = null, isAdmin = false }) {
     setEditBody(post.body)
     setEditError(null)
     setEditing(true)
+  }
+
+  async function handleCopyLink() {
+    const url = `${window.location.origin}/posts/${post.id}`
+    try {
+      await navigator.clipboard.writeText(url)
+      notifications.show({ color: 'teal', message: 'Skopiowano link do wpisu.' })
+    } catch {
+      notifications.show({ color: 'red', message: 'Nie udało się skopiować linku.' })
+    }
   }
 
   async function handleSaveEdit(event) {
@@ -60,6 +77,7 @@ function PostCard({ post, currentUserId = null, isAdmin = false }) {
     try {
       await deleteMutation.mutateAsync(post.id)
       setDeleteModalOpen(false)
+      onDeleted?.()
     } catch {
       // Błąd obsługuje powiadomienie z useDeletePost.
     }
@@ -84,7 +102,13 @@ function PostCard({ post, currentUserId = null, isAdmin = false }) {
             >
               {post.author.displayName}
             </Text>
-            <Text size="xs" c="dimmed">
+            <Text
+              component={Link}
+              to={`/posts/${post.id}`}
+              size="xs"
+              c="dimmed"
+              style={{ textDecoration: 'none' }}
+            >
               · {formatDateTime(post.createdAt)}
             </Text>
             {post.editedAt && (
@@ -205,6 +229,10 @@ function PostCard({ post, currentUserId = null, isAdmin = false }) {
               onClick={() => setCommentsOpen((prev) => !prev)}
             >
               Komentarze ({post.commentCount})
+            </Button>
+
+            <Button size="compact-xs" variant="subtle" color="gray" onClick={handleCopyLink}>
+              Kopiuj link
             </Button>
           </Group>
 

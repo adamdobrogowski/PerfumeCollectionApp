@@ -9,6 +9,7 @@ import {
   SimpleGrid,
   Skeleton,
   Stack,
+  Tabs,
   Text,
   UnstyledButton,
 } from '@mantine/core'
@@ -26,6 +27,7 @@ import ProfileTimeline from '../profiles/ProfileTimeline.jsx'
 import { useMyProfile, useProfile } from '../profiles/useProfile.js'
 import PageHeader from '../shared/ui/PageHeader.jsx'
 import StatCard from '../shared/ui/StatCard.jsx'
+import ProfileShelf from '../profiles/ProfileShelf.jsx'
 
 function formatJoinDate(value) {
   return new Date(value).toLocaleDateString('pl-PL', {
@@ -39,6 +41,7 @@ function ProfilePage() {
   const { userId: paramUserId } = useParams()
   const [editing, setEditing] = useState(false)
   const [listModalMode, setListModalMode] = useState(null)
+  const [tabState, setTabState] = useState({ userId: null, tab: 'posts' })
 
   const myProfileQuery = useMyProfile()
   const { data: currentUser } = useQuery({
@@ -104,6 +107,8 @@ function ProfilePage() {
   }
 
   const canViewPosts = isOwnView ? true : profile.canViewPosts
+  const canViewShelf = isOwnView ? true : (profile.canViewShelf ?? (canViewPosts && !profile.shelfIsPrivate))
+  const activeTab = tabState.userId === profile.id ? tabState.tab : 'posts'
   const showFollowRequests =
     isOwnView && (profile.isPrivate || profile.pendingRequestsCount > 0)
 
@@ -222,14 +227,37 @@ function ProfilePage() {
 
         {isOwnView && <ProfileSearchSection />}
 
-        <ProfileTimeline
-          key={profile.id}
-          userId={profile.id}
-          canViewPosts={canViewPosts}
-          isOwnProfile={isOwnView}
-          currentUserId={myId}
-          isAdmin={isAdmin}
-        />
+              <Tabs
+        value={activeTab}
+        onChange={(value) => setTabState({ userId: profile.id, tab: value ?? 'posts' })}
+      >
+        <Tabs.List mb="md">
+          <Tabs.Tab value="posts">Wpisy</Tabs.Tab>
+          <Tabs.Tab value="shelf">Półka</Tabs.Tab>
+        </Tabs.List>
+
+        <Tabs.Panel value="posts">
+          <ProfileTimeline
+            key={profile.id}
+            userId={profile.id}
+            canViewPosts={canViewPosts}
+            isOwnProfile={isOwnView}
+            currentUserId={myId}
+            isAdmin={isAdmin}
+          />
+        </Tabs.Panel>
+
+        <Tabs.Panel value="shelf">
+          <ProfileShelf
+            key={profile.id}
+            userId={profile.id}
+            canViewPosts={canViewPosts}
+            canViewShelf={canViewShelf}
+            isOwnProfile={isOwnView}
+            active={activeTab === 'shelf'}
+          />
+        </Tabs.Panel>
+      </Tabs>
       </Stack>
 
       <FollowListModal

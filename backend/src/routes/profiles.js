@@ -49,6 +49,7 @@ function toPublicProfile(row, viewerId) {
         postsCount: Number(row.posts_count),
         isOwnProfile: row.user_id === viewerId,
         canViewPosts: row.can_view_posts,
+        canViewShelf: row.can_view_shelf,
         followStatus: row.follow_status,
         isFollowedBy: row.is_followed_by,
     };
@@ -84,6 +85,7 @@ async function fetchPublicProfile(db, targetUserId, viewerId) {
                 (SELECT COUNT(*) FROM posts
                  WHERE author_id = up.user_id) AS posts_count,
                 can_view_posts_of($2::uuid, up.user_id) AS can_view_posts,
+                (up.user_id = $2::uuid OR (NOT up.shelf_is_private AND can_view_posts_of($2::uuid, up.user_id))) AS can_view_shelf,
                 (SELECT status FROM user_follows
                  WHERE follower_id = $2::uuid AND followee_id = up.user_id) AS follow_status,
                 EXISTS (
@@ -314,5 +316,70 @@ router.get('/:userId/posts', async (req, res) => {
         return res.status(500).json({ status: 'error', message: 'Nie udało się pobrać postów użytkownika.' });
     }
 });
+router.get('/:userId/shelf', async (req, res) => {
+    const targetUserId = parseUuid(req.params.userId);
+    if (targetUserId === null) {
+        return res.status(400).json({ status: 'error', message: 'Nieprawidłowy identyfikator użytkownika.' });
+    }
 
+    try {
+        const pool = getPool();
+        const accessResult = await pool.query(
+            `SELECT user_id, shelf_is_private,
+                    can_view_posts_of($1::uuid, user_id) AS can_view_posts
+             FROM user_profiles
+             WHERE user_id = $2`,
+            [req.user.userId, targetUserId]
+        );
+        const access = accessResult.rows[0];
+
+        if (!access) {
+            return res.status(404).json({ status: 'error', message: 'Nie znaleziono profilu.' });
+        }
+        if (targetUserId !== req.user.userId) {
+            if (!access.can_view_posts) {
+                return res.status(403).json({ status: 'error', message: 'Ten profil jest prywatny.' });
+            }
+            if (access.shelf_is_private) {
+                return res.status(403).json({ status: 'error', message: 'Półka tego użytkownika jest prywatna.' });
+            }
+        }
+
+        const result = await pool.query(
+            `SELECT p.perfume_id, p.name, p.gender, p.release_year,
+                    b.brand_id, b.name AS brand_name,
+                    f.cluster_id AS family_id, f.name AS family_name,
+                    se.opinion, se.like_strength, se.placement
+             FROM shelf_entries se
+             JOIN perfumes p  ON p.perfume_id = se.perfume_id
+             JOIN brands b    ON b.brand_id = p.brand_id
+             JOIN clusters sf ON sf.cluster_id = p.cluster_id
+             JOIN clusters f  ON f.cluster_id = sf.parent_cluster_id
+             WHERE se.user_id = $1
+             ORDER BY se.updated_at DESC, p.perfume_id`,
+            [targetUserId]
+        );
+
+        return res.json({
+            items: result.rows.map((row) => ({
+                perfume: {
+                    id: row.perfume_id,
+                    name: row.name,
+                    brand: { id: row.brand_id, name: row.brand_name },
+                    gender: row.gender,
+                    releaseYear: row.release_year,
+                    family: { id: row.family_id, name: row.family_name },
+                },
+                entry: {
+                    opinion: row.opinion,
+                    likeStrength: row.like_strength,
+                    placement: row.placement,
+                },
+            })),
+        });
+    } catch (err) {
+        console.error('Błąd pobierania półki użytkownika:', err.message);
+        return res.status(500).json({ status: 'error', message: 'Nie udało się pobrać półki użytkownika.' });
+    }
+});
 module.exports = router;

@@ -1,4 +1,5 @@
 export const profileKeys = {
+  shelf: (userId) => ['profiles', 'detail', userId, 'shelf'],
   all: ['profiles'],
   me: () => ['profiles', 'me'],
   search: (q, limit = 10) => ['profiles', 'search', { q, limit }],

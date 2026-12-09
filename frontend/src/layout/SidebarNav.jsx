@@ -1,5 +1,6 @@
-import { Anchor, AppShell, Box, Text, UnstyledButton } from '@mantine/core'
+import { Anchor, AppShell, Box, Indicator, Text, UnstyledButton } from '@mantine/core'
 import { Link, useLocation } from 'react-router'
+import { useMyProfile } from '../profiles/useProfile.js'
 import AppIcon from './icons.jsx'
 import BrandMark from './BrandMark.jsx'
 import { NAV_GROUPS, isPathActive } from './navItems.js'
@@ -7,6 +8,9 @@ import classes from './Nav.module.css'
 
 function SidebarNav() {
   const { pathname } = useLocation()
+  const { data: myProfile } = useMyProfile()
+  const pendingCount = myProfile?.pendingRequestsCount ?? 0
+  const badgeLabel = pendingCount > 99 ? '99+' : pendingCount
 
   return (
     <AppShell.Navbar p={0} className={classes.navbar} aria-label="Nawigacja główna">
@@ -32,6 +36,9 @@ function SidebarNav() {
             </Text>
             {group.items.map((item) => {
               const active = isPathActive(pathname, item.path)
+              const showBadge = item.path === '/profile' && pendingCount > 0
+              const itemLabel = showBadge ? `${item.label} (${pendingCount} oczekujących próśb)` : item.label
+
               return (
                 <UnstyledButton
                   key={item.path}
@@ -40,10 +47,18 @@ function SidebarNav() {
                   className={classes.item}
                   data-active={active || undefined}
                   aria-current={active ? 'page' : undefined}
-                  aria-label={item.label}
-                  title={item.label}
+                  aria-label={itemLabel}
+                  title={itemLabel}
                 >
-                  <AppIcon name={item.icon} />
+                  <Indicator
+                    color="red"
+                    size={16}
+                    offset={2}
+                    label={badgeLabel}
+                    disabled={!showBadge}
+                  >
+                    <AppIcon name={item.icon} />
+                  </Indicator>
                   <Text component="span" inherit visibleFrom="lg">
                     {item.label}
                   </Text>

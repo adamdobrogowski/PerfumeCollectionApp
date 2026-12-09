@@ -3,7 +3,6 @@ import { RequireAdmin, RequireAuth, RequireGuest, RequireOnboardingDone, Require
 import AppLayout from './layout/AppLayout.jsx'
 import OnboardingLayout from './layout/OnboardingLayout.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
-import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import OnboardingPage from './pages/OnboardingPage.jsx'
@@ -20,6 +19,7 @@ import { useFontScale } from './shared/useFontScale.js'
 import FeedPage from './pages/FeedPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import PostPage from './pages/PostPage.jsx'
 
 function App() {
   useFontScale()
@@ -47,6 +47,7 @@ function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route element={<RequireAdmin />}>
+            <Route path="/posts/:postId" element={<PostPage />} />
               <Route path="/admin" element={<AdminPage />} />
             </Route>
           </Route>

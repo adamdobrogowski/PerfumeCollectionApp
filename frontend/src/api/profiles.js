@@ -51,3 +51,7 @@ export function fetchFollowers(userId) {
 export function fetchFollowing(userId) {
   return apiFetch(`/profiles/${userId}/following`)
 }
+
+export function fetchUserShelf(userId) {
+  return apiFetch(`/profiles/${userId}/shelf`)
+}

@@ -1,6 +1,6 @@
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchMyProfile, fetchProfile, searchProfiles, updateMyProfile } from '../api/profiles.js'
+import { fetchMyProfile, fetchProfile, searchProfiles, updateMyProfile, fetchUserShelf } from '../api/profiles.js'
 import { CURRENT_USER_KEY } from '../auth/useCurrentUser.js'
 import { feedKeys } from '../feed/feedKeys.js'
 import { profileKeys } from './profileKeys.js'
@@ -26,6 +26,14 @@ export function useProfileSearch(q, { limit = 10, enabled = true } = {}) {
     queryKey: profileKeys.search(trimmed, limit),
     queryFn: () => searchProfiles({ q: trimmed, limit }),
     enabled,
+  })
+}
+
+export function useUserShelf(userId, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: profileKeys.shelf(userId),
+    queryFn: () => fetchUserShelf(userId),
+    enabled: Boolean(userId) && enabled,
   })
 }
 
