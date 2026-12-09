@@ -17,11 +17,9 @@ import MatchesPage from './pages/MatchesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import GuestLayout from './layout/GuestLayout.jsx'
 import { useFontScale } from './shared/useFontScale.js'
-<<<<<<< HEAD
 import FeedPage from './pages/FeedPage.jsx'
-=======
 import AdminPage from './pages/AdminPage.jsx'
->>>>>>> 608c3436a4af28d8bb375bb7eb5534aad73b7f7f
+import ProfilePage from './pages/ProfilePage.jsx'
 
 function App() {
   useFontScale()
@@ -44,7 +42,8 @@ function App() {
             <Route path="/perfumes/:id/compare/:otherId" element={<ComparePage />} />
             <Route path="/shelf" element={<ShelfPage />} />
             <Route path="/feed" element={<FeedPage />} />
-            <Route path="/profile" element={<ComingSoonPage title="Profil" />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profiles/:userId" element={<ProfilePage />} />    
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route element={<RequireAdmin />}>
