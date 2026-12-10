@@ -11,12 +11,13 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch(path, { method = 'GET', body } = {}) {
+  const isFormData = body instanceof FormData
   let response
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || isFormData ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
       // Ciasteczko sesji jest wysyłane automatycznie, bo przeglądarka widzi jedną domenę.
       credentials: 'same-origin',
     })

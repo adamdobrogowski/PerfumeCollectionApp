@@ -2,7 +2,7 @@ const { getPool } = require('../db');
 
 const FEED_SCOPES = ['global', 'following', 'author'];
 
-function toPost(row, perfumes) {
+function toPost(row, perfumes, images) {
     return {
         id: row.post_id,
         kind: row.kind,
@@ -15,6 +15,7 @@ function toPost(row, perfumes) {
             displayName: row.author_display_name,
         },
         perfumes,
+        images,
         // PostgreSQL zwraca SUM i COUNT jako bigint, który sterownik pg oddaje jako string.
         score: Number(row.score),
         commentCount: Number(row.comment_count),
@@ -65,22 +66,31 @@ async function selectPostRows(whereClauses, params, rowLimit, db) {
     return result.rows;
 }
 
-// Drugie zapytanie dla całej strony wyników — unika problemu N+1 przy dociąganiu oznaczonych perfum.
-async function attachPerfumes(rows, db) {
+// Dociąga oznaczone perfumy i zdjęcia dla całej strony wyników (bez problemu N+1).
+async function attachPostRelations(rows, db) {
     if (rows.length === 0) {
         return [];
     }
 
     const postIds = rows.map((row) => row.post_id);
-    const perfumesResult = await db.query(
-        `SELECT pp.post_id, p.perfume_id, p.name, b.brand_id, b.name AS brand_name
-         FROM post_perfumes pp
-         JOIN perfumes p ON p.perfume_id = pp.perfume_id
-         JOIN brands b   ON b.brand_id = p.brand_id
-         WHERE pp.post_id = ANY($1::int[])
-         ORDER BY pp.post_id, pp.position`,
-        [postIds]
-    );
+    const [perfumesResult, imagesResult] = await Promise.all([
+        db.query(
+            `SELECT pp.post_id, p.perfume_id, p.name, b.brand_id, b.name AS brand_name
+             FROM post_perfumes pp
+             JOIN perfumes p ON p.perfume_id = pp.perfume_id
+             JOIN brands b   ON b.brand_id = p.brand_id
+             WHERE pp.post_id = ANY($1::int[])
+             ORDER BY pp.post_id, pp.position`,
+            [postIds]
+        ),
+        db.query(
+            `SELECT image_id, post_id, mime_type, byte_size
+             FROM post_images
+             WHERE post_id = ANY($1::int[])
+             ORDER BY post_id, position`,
+            [postIds]
+        ),
+    ]);
 
     const perfumesByPostId = new Map();
     for (const row of perfumesResult.rows) {
@@ -97,7 +107,26 @@ async function attachPerfumes(rows, db) {
         });
     }
 
-    return rows.map((row) => toPost(row, perfumesByPostId.get(row.post_id) ?? []));
+    const imagesByPostId = new Map();
+    for (const row of imagesResult.rows) {
+        if (!imagesByPostId.has(row.post_id)) {
+            imagesByPostId.set(row.post_id, []);
+        }
+        imagesByPostId.get(row.post_id).push({
+            id: row.image_id,
+            url: `/api/v1/posts/${row.post_id}/images/${row.image_id}`,
+            mimeType: row.mime_type,
+            byteSize: Number(row.byte_size),
+        });
+    }
+
+    return rows.map((row) =>
+        toPost(
+            row,
+            perfumesByPostId.get(row.post_id) ?? [],
+            imagesByPostId.get(row.post_id) ?? []
+        )
+    );
 }
 
 async function fetchFeedPosts(
@@ -142,7 +171,7 @@ async function fetchFeedPosts(
     const rows = await selectPostRows(whereClauses, params, limit + 1, db);
     const hasMore = rows.length > limit;
     const pageRows = hasMore ? rows.slice(0, limit) : rows;
-    const items = await attachPerfumes(pageRows, db);
+    const items = await attachPostRelations(pageRows, db);
     const nextCursor = hasMore ? items[items.length - 1].id : null;
 
     return { items, nextCursor };
@@ -160,7 +189,7 @@ async function fetchPostById({ viewerId, postId }, db = getPool()) {
         return null;
     }
 
-    const [post] = await attachPerfumes(rows, db);
+    const [post] = await attachPostRelations(rows, db);
     return post;
 }
 

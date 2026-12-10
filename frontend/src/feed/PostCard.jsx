@@ -12,6 +12,7 @@ import {
 import PostCommentsSection from './PostCommentsSection.jsx'
 import PostEditsModal from './PostEditsModal.jsx'
 import { useDeletePost, useEditPost, useVotePost } from './usePostMutations.js'
+import PostImageGallery from './PostImageGallery.jsx'
 
 function PostCard({
   post,
@@ -195,6 +196,8 @@ function PostCard({
             {post.body}
           </Text>
         )}
+        
+        <PostImageGallery images={post.images} />
 
         <Group justify="space-between" align="center" gap="xs" wrap="wrap">
           <Group gap="xs">

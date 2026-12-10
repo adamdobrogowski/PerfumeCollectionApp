@@ -4,9 +4,11 @@ import { notifications } from '@mantine/notifications'
 import { ApiError } from '../api/client.js'
 import {
   CREATABLE_KIND_OPTIONS,
+  MAX_IMAGES_PER_POST,
   MAX_PERFUMES_PER_POST,
   POST_BODY_MAX_LENGTH,
 } from './feedLabels.js'
+import PostImagePicker from './PostImagePicker.jsx'
 import PostPerfumeSelector from './PostPerfumeSelector.jsx'
 import { useCreatePost } from './usePostMutations.js'
 
@@ -20,6 +22,7 @@ function PostComposer() {
   const [kind, setKind] = useState('sotd')
   const [body, setBody] = useState('')
   const [selectedPerfumes, setSelectedPerfumes] = useState([])
+  const [selectedImages, setSelectedImages] = useState([])
   const [fieldErrors, setFieldErrors] = useState({})
   const createMutation = useCreatePost()
 
@@ -40,6 +43,15 @@ function PostComposer() {
 
   function handleRemovePerfume(perfumeId) {
     setSelectedPerfumes((prev) => prev.filter((item) => item.id !== perfumeId))
+  }
+
+  function handleAddImages(nextItems) {
+    setSelectedImages((prev) => [...prev, ...nextItems].slice(0, MAX_IMAGES_PER_POST))
+  }
+
+  function handleRemoveImage(key) {
+    setSelectedImages((prev) => prev.filter((item) => item.key !== key))
+    setFieldErrors((prev) => ({ ...prev, images: undefined }))
   }
 
   async function handleSubmit(event) {
@@ -67,9 +79,11 @@ function PostComposer() {
         kind,
         body: trimmedBody,
         perfumeIds: selectedPerfumes.map((item) => item.id),
+        images: selectedImages.map((item) => item.file),
       })
       setBody('')
       setSelectedPerfumes([])
+      setSelectedImages([])
       notifications.show({ color: 'teal', message: 'Post został opublikowany.' })
     } catch (error) {
       if (error instanceof ApiError && error.fields) {
@@ -118,6 +132,15 @@ function PostComposer() {
             error={fieldErrors.perfumeIds}
             onAdd={handleAddPerfume}
             onRemove={handleRemovePerfume}
+          />
+
+          <PostImagePicker
+            items={selectedImages}
+            error={fieldErrors.images}
+            disabled={createMutation.isPending}
+            onAddItems={handleAddImages}
+            onRemove={handleRemoveImage}
+            onError={(message) => setFieldErrors((prev) => ({ ...prev, images: message }))}
           />
 
           <Group justify="space-between" align="center">

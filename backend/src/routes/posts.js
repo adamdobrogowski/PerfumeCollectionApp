@@ -8,6 +8,15 @@ const {
     validatePostEdit,
 } = require('../feed/validation');
 const { fetchFeedPosts, fetchPostById } = require('../feed/posts-query');
+const {
+    MAX_IMAGES_PER_POST,
+    MAX_IMAGE_SIZE_MB,
+    uploadPostImages,
+    validateUploadedImages,
+    getImageFilePath,
+    saveImagesToDisk,
+    removeImagesFromDisk,
+} = require('../feed/post-images');
 
 const router = express.Router();
 
@@ -15,6 +24,61 @@ const FOREIGN_KEY_VIOLATION_CODE = '23503';
 const LIST_SCOPES = ['global', 'following'];
 
 router.use(requireAuth);
+
+function maybeUploadImages(req, res, next) {
+    if (!req.is('multipart/form-data')) {
+        return next();
+    }
+
+    uploadPostImages(req, res, (err) => {
+        if (!err) {
+            return next();
+        }
+        if (err.code === 'LIMIT_FILE_SIZE') {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Dane posta są nieprawidłowe.',
+                fields: { images: `Każde zdjęcie może mieć maksymalnie ${MAX_IMAGE_SIZE_MB} MB.` },
+            });
+        }
+        if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Dane posta są nieprawidłowe.',
+                fields: { images: `Możesz dodać maksymalnie ${MAX_IMAGES_PER_POST} zdjęcia do jednego posta.` },
+            });
+        }
+        return res.status(400).json({
+            status: 'error',
+            message: 'Nie udało się odczytać przesłanych plików.',
+        });
+    });
+}
+
+function extractPostPayload(req) {
+    if (!req.is('multipart/form-data')) {
+        return { payload: req.body };
+    }
+
+    let perfumeIds = [];
+    if (req.body.perfumeIds !== undefined && req.body.perfumeIds !== '') {
+        try {
+            perfumeIds = JSON.parse(req.body.perfumeIds);
+        } catch {
+            return {
+                errors: { perfumeIds: 'Nieprawidłowa lista oznaczonych perfum.' },
+            };
+        }
+    }
+
+    return {
+        payload: {
+            kind: req.body.kind,
+            body: req.body.body,
+            perfumeIds,
+        },
+    };
+}
 
 router.get('/', async (req, res) => {
     const rawScope = req.query.scope;
@@ -49,18 +113,36 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
-    const { errors, value } = validatePostCreate(req.body);
-    if (errors) {
+router.post('/', maybeUploadImages, async (req, res) => {
+    const extracted = extractPostPayload(req);
+    if (extracted.errors) {
         return res.status(400).json({
             status: 'error',
             message: 'Dane posta są nieprawidłowe.',
-            fields: errors,
+            fields: extracted.errors,
         });
     }
 
+    const { errors, value } = validatePostCreate(extracted.payload);
+    const imageValidation = validateUploadedImages(req.files);
+
+    if (errors || imageValidation.error) {
+        const mergedFields = { ...(errors ?? {}) };
+        if (imageValidation.error) {
+            mergedFields.images = imageValidation.error;
+        }
+        return res.status(400).json({
+            status: 'error',
+            message: 'Dane posta są nieprawidłowe.',
+            fields: mergedFields,
+        });
+    }
+
+    let savedFiles = [];
     try {
-        // Post i oznaczone perfumy zapisujemy w jednej transakcji, żeby nie powstał post z urwaną listą zapachów.
+        savedFiles = await saveImagesToDisk(imageValidation.images);
+
+        // Post, oznaczone perfumy i metadane zdjęć zapisujemy atomowo w jednej transakcji.
         const post = await withTransaction(async (client) => {
             const insertResult = await client.query(
                 `INSERT INTO posts (author_id, kind, body)
@@ -78,11 +160,22 @@ router.post('/', async (req, res) => {
                 );
             }
 
+            for (let i = 0; i < savedFiles.length; i += 1) {
+                const file = savedFiles[i];
+                await client.query(
+                    `INSERT INTO post_images (post_id, position, storage_key, mime_type, byte_size)
+                     VALUES ($1, $2, $3, $4, $5)`,
+                    [postId, i + 1, file.storageKey, file.mimeType, file.byteSize]
+                );
+            }
+
             return fetchPostById({ viewerId: req.user.userId, postId }, client);
         });
 
         return res.status(201).json(post);
     } catch (err) {
+        await removeImagesFromDisk(savedFiles.map((file) => file.storageKey));
+
         if (err.code === FOREIGN_KEY_VIOLATION_CODE && err.table === 'post_perfumes') {
             return res.status(400).json({
                 status: 'error',
@@ -92,6 +185,48 @@ router.post('/', async (req, res) => {
         }
         console.error('Błąd tworzenia posta:', err.message);
         return res.status(500).json({ status: 'error', message: 'Nie udało się utworzyć posta.' });
+    }
+});
+
+router.get('/:postId/images/:imageId', async (req, res) => {
+    const postId = parsePositiveId(req.params.postId);
+    const imageId = parsePositiveId(req.params.imageId);
+    if (postId === null || imageId === null) {
+        return res.status(400).json({ status: 'error', message: 'Nieprawidłowy identyfikator zdjęcia.' });
+    }
+
+    try {
+        const result = await getPool().query(
+            `SELECT pi.storage_key, pi.mime_type
+             FROM post_images pi
+             JOIN posts p ON p.post_id = pi.post_id
+             WHERE pi.post_id = $1
+               AND pi.image_id = $2
+               AND can_view_posts_of($3::uuid, p.author_id)`,
+            [postId, imageId, req.user.userId]
+        );
+        const image = result.rows[0];
+        if (!image) {
+            return res.status(404).json({ status: 'error', message: 'Nie znaleziono zdjęcia.' });
+        }
+
+        res.setHeader('Content-Type', image.mime_type);
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'private, max-age=86400');
+
+        return res.sendFile(getImageFilePath(image.storage_key), (err) => {
+            if (!err || res.headersSent) {
+                return;
+            }
+            if (err.code === 'ENOENT') {
+                return res.status(404).json({ status: 'error', message: 'Nie znaleziono pliku zdjęcia.' });
+            }
+            console.error('Błąd wysyłania zdjęcia posta:', err.message);
+            return res.status(500).json({ status: 'error', message: 'Nie udało się pobrać zdjęcia.' });
+        });
+    } catch (err) {
+        console.error('Błąd pobierania zdjęcia posta:', err.message);
+        return res.status(500).json({ status: 'error', message: 'Nie udało się pobrać zdjęcia.' });
     }
 });
 
@@ -225,24 +360,43 @@ router.delete('/:postId', async (req, res) => {
     }
 
     try {
-        const pool = getPool();
-        const existingResult = await pool.query(
-            `SELECT author_id, can_view_posts_of($1::uuid, author_id) AS can_view
-             FROM posts
-             WHERE post_id = $2`,
-            [req.user.userId, postId]
-        );
-        const existing = existingResult.rows[0];
+        const outcome = await withTransaction(async (client) => {
+            const existingResult = await client.query(
+                `SELECT author_id, can_view_posts_of($1::uuid, author_id) AS can_view
+                 FROM posts
+                 WHERE post_id = $2
+                 FOR UPDATE`,
+                [req.user.userId, postId]
+            );
+            const existing = existingResult.rows[0];
 
-        const isAdmin = req.user.role === 'admin';
-        if (!existing || (!isAdmin && !existing.can_view)) {
-            return res.status(404).json({ status: 'error', message: 'Nie znaleziono posta.' });
-        }
-        if (!isAdmin && existing.author_id !== req.user.userId) {
-            return res.status(403).json({ status: 'error', message: 'Możesz usuwać tylko własne posty.' });
+            const isAdmin = req.user.role === 'admin';
+            if (!existing || (!isAdmin && !existing.can_view)) {
+                return { errorStatus: 404, errorMessage: 'Nie znaleziono posta.' };
+            }
+            if (!isAdmin && existing.author_id !== req.user.userId) {
+                return { errorStatus: 403, errorMessage: 'Możesz usuwać tylko własne posty.' };
+            }
+
+            const imagesResult = await client.query(
+                'SELECT storage_key FROM post_images WHERE post_id = $1',
+                [postId]
+            );
+            await client.query('DELETE FROM posts WHERE post_id = $1', [postId]);
+
+            return {
+                storageKeys: imagesResult.rows.map((row) => row.storage_key),
+            };
+        });
+
+        if (outcome.errorStatus) {
+            return res.status(outcome.errorStatus).json({
+                status: 'error',
+                message: outcome.errorMessage,
+            });
         }
 
-        await pool.query('DELETE FROM posts WHERE post_id = \$1', [postId]);
+        await removeImagesFromDisk(outcome.storageKeys);
         return res.status(204).end();
     } catch (err) {
         console.error('Błąd usuwania posta:', err.message);

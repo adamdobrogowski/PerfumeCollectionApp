@@ -8,8 +8,19 @@ export function fetchPost(postId) {
   return apiFetch(`/posts/${postId}`)
 }
 
-export function createPost({ kind, body, perfumeIds = [] }) {
-  return apiFetch('/posts', { method: 'POST', body: { kind, body, perfumeIds } })
+export function createPost({ kind, body, perfumeIds = [], images = [] }) {
+  if (images.length === 0) {
+    return apiFetch('/posts', { method: 'POST', body: { kind, body, perfumeIds } })
+  }
+
+  const formData = new FormData()
+  formData.append('kind', kind)
+  formData.append('body', body)
+  formData.append('perfumeIds', JSON.stringify(perfumeIds))
+  for (const file of images) {
+    formData.append('images', file)
+  }
+  return apiFetch('/posts', { method: 'POST', body: formData })
 }
 
 export function editPost(postId, body) {
