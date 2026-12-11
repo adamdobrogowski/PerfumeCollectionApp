@@ -2,10 +2,11 @@ import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import { Link } from 'react-router'
 import { LEVEL_LABELS } from '../notes/noteRules.js'
 import ReviewStars from './ReviewStars.jsx'
+import ReportButton from '../reports/ReportButton.jsx'
 
 function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdminDelete }) {
-    const levels = [
-    review.longevity !== null && `Trwałość: ${LEVEL_LABELS[review.longevity]}`,
+  const levels = [
+    review.longevity !== null && `Trwałość: ${LEVEL_LABELS[review.longevity]}`, 
     review.projection !== null && `Projekcja: ${LEVEL_LABELS[review.projection]}`,
   ].filter(Boolean)
   const date = new Date(review.createdAt).toLocaleDateString('pl-PL')
@@ -29,6 +30,7 @@ function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdm
               Usuń jako administrator
             </Button>
           )}
+          {!own && !onAdminDelete && <ReportButton targetType="review" targetId={review.id} />}
         </Group>
         <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
           {review.body}

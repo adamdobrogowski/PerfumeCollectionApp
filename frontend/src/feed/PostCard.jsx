@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Badge, Button, Group, Modal, Paper, Stack, Text, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { Link } from 'react-router'
+import { Link, useMatch, useNavigate } from 'react-router'
 import { ApiError } from '../api/client.js'
 import {
   POST_BODY_MAX_LENGTH,
@@ -13,14 +13,9 @@ import PostCommentsSection from './PostCommentsSection.jsx'
 import PostEditsModal from './PostEditsModal.jsx'
 import { useDeletePost, useEditPost, useVotePost } from './usePostMutations.js'
 import PostImageGallery from './PostImageGallery.jsx'
+import ReportButton from '../reports/ReportButton.jsx'
 
-function PostCard({
-  post,
-  currentUserId = null,
-  isAdmin = false,
-  defaultCommentsOpen = false,
-  onDeleted = null,
-}) {
+function PostCard({ post, currentUserId = null, isAdmin = false, defaultCommentsOpen = false, onDeleted = null}) {
   const [editing, setEditing] = useState(false)
   const [editBody, setEditBody] = useState(post.body)
   const [editError, setEditError] = useState(null)
@@ -32,8 +27,24 @@ function PostCard({
   const deleteMutation = useDeletePost()
   const voteMutation = useVotePost()
 
+  const navigate = useNavigate()
+  const isPostPage = useMatch('/posts/:postId') !== null
+
   const isOwn = currentUserId !== null && post.author.id === currentUserId
   const canDelete = isOwn || isAdmin
+
+  function handleCardClick(event) {
+    if (isPostPage || editing || !event.currentTarget.contains(event.target)) {
+      return
+    }
+    if (event.target.closest('a, button, input, textarea, select, img, [data-no-card-click]')) {
+      return
+    }
+    if (window.getSelection()?.toString()) {
+      return
+    }
+    navigate(`/posts/${post.id}`)
+  }
 
   function handleVote(targetValue) {
     const nextValue = post.myVote === targetValue ? null : targetValue
@@ -89,7 +100,11 @@ function PostCard({
       withBorder
       p="md"
       radius="md"
-      style={isOwn ? { borderColor: 'var(--mantine-color-bronze-filled)' } : undefined}
+      style={{
+        ...(isOwn ? { borderColor: 'var(--mantine-color-bronze-filled)' } : {}),
+        ...(isPostPage ? {} : { cursor: 'pointer' }),
+      }}
+      onClick={handleCardClick}
     >
       <Stack gap="sm">
         <Group justify="space-between" align="flex-start" gap="xs">
@@ -124,14 +139,17 @@ function PostCard({
             )}
           </Group>
 
-          <Badge
-            variant="light"
-            color={POST_KIND_COLORS[post.kind] ?? 'gray'}
-            tt="none"
-            fw={500}
-          >
-            {POST_KIND_LABELS[post.kind] ?? post.kind}
-          </Badge>
+          <Group gap="xs" wrap="nowrap">
+            <Badge
+              variant="light"
+              color={POST_KIND_COLORS[post.kind] ?? 'gray'}
+              tt="none"
+              fw={500}
+            >
+              {POST_KIND_LABELS[post.kind] ?? post.kind}
+            </Badge>
+            {!isOwn && !isAdmin && <ReportButton targetType="post" targetId={post.id} size="compact-xs" />}
+          </Group>
         </Group>
 
         {post.perfumes.length > 0 && (
@@ -228,13 +246,13 @@ function PostCard({
 
             <Button
               size="compact-xs"
-              variant={commentsOpen ? 'light' : 'subtle'}
+              variant={commentsOpen ? 'light' : 'default'}
               onClick={() => setCommentsOpen((prev) => !prev)}
             >
               Komentarze ({post.commentCount})
             </Button>
 
-            <Button size="compact-xs" variant="subtle" color="gray" onClick={handleCopyLink}>
+            <Button size="compact-xs" variant="default" color="gray" onClick={handleCopyLink} >
               Kopiuj link
             </Button>
           </Group>
@@ -261,11 +279,13 @@ function PostCard({
         </Group>
 
         {commentsOpen && (
-          <PostCommentsSection
-            postId={post.id}
-            currentUserId={currentUserId}
-            isAdmin={isAdmin}
-          />
+          <div data-no-card-click>
+            <PostCommentsSection
+              postId={post.id}
+              currentUserId={currentUserId}
+              isAdmin={isAdmin}
+            />
+          </div>
         )}
       </Stack>
 

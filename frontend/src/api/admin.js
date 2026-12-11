@@ -19,3 +19,11 @@ export function fetchAdminReviews({ q, limit, offset }) {
 export function deleteAdminReview(reviewId) {
   return apiFetch(`/admin/reviews/${reviewId}`, { method: 'DELETE' })
 }
+
+export function fetchAdminReports({ limit, offset }) {
+  return apiFetch(`/admin/reports${buildQuery({ limit, offset })}`)
+}
+
+export function dismissAdminReport(reportId) {
+  return apiFetch(`/admin/reports/${reportId}/dismiss`, { method: 'POST' })
+}

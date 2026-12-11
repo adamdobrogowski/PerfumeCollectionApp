@@ -1,6 +1,6 @@
 import { Alert, Button, Container, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { fetchCurrentUser } from '../api/auth.js'
 import { ApiError } from '../api/client.js'
 import { CURRENT_USER_KEY } from '../auth/useCurrentUser.js'
@@ -12,6 +12,17 @@ import PageHeader from '../shared/ui/PageHeader.jsx'
 function PostPage() {
   const { postId } = useParams()
   const navigate = useNavigate()
+
+  const location = useLocation()
+  const canGoBack = location.key !== 'default'
+
+  function handleBack() {
+    if (canGoBack) {
+      navigate(-1)
+    } else {
+      navigate('/feed')
+    }
+  }
 
   const { data: post, isPending, isError, error, refetch } = usePost(postId)
   const { data: myProfile } = useMyProfile()
@@ -72,8 +83,8 @@ function PostPage() {
     <Container size="md" py="xl">
       <Stack gap="md">
         <Group>
-          <Button component={Link} to="/feed" variant="subtle" size="xs" px={0}>
-            ← Wróć na tablicę
+          <Button variant="subtle" size="xs" px={0} onClick={handleBack}>
+            {canGoBack ? '← Wróć' : '← Wróć na tablicę'}
           </Button>
         </Group>
         <PageHeader title="Wpis" subtitle="Szczegóły posta i komentarze." />

@@ -23,3 +23,17 @@ export function formatAccountCount(count) {
 }
 
 export const ADMIN_REVIEWS_PAGE_SIZE = 20
+
+export const ADMIN_REPORTS_PAGE_SIZE = 20
+
+export function formatOpenReportCount(count) {
+  const lastDigit = count % 10
+  const lastTwoDigits = count % 100
+  if (count === 1) {
+    return '1 otwarte zgłoszenie'
+  }
+  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
+    return `${count} otwarte zgłoszenia`
+  }
+  return `${count} otwartych zgłoszeń`
+}

@@ -27,6 +27,7 @@ export function useConfirmation() {
       title: content?.title,
       message: content?.message,
       confirmLabel: content?.confirmLabel,
+      confirmColor: content?.confirmColor,
     },
   }
 }

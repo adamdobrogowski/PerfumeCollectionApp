@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Alert, Button, Divider, Group, Loader, Paper, Stack, Text, Textarea } from '@mantine/core'
 import { Link } from 'react-router'
 import { ApiError } from '../api/client.js'
+import ReportButton from '../reports/ReportButton.jsx'
 import { COMMENT_BODY_MAX_LENGTH, formatDateTime } from './feedLabels.js'
 import {
   useCreateComment,
@@ -21,6 +22,7 @@ function CommentRow({ comment, postId, currentUserId, isAdmin }) {
 
   const isOwn = currentUserId !== null && comment.author.id === currentUserId
   const canDelete = isOwn || isAdmin
+  const canReport = !isOwn && !isAdmin
 
   function startEditing() {
     setEditBody(comment.body)
@@ -66,6 +68,9 @@ function CommentRow({ comment, postId, currentUserId, isAdmin }) {
               {comment.editedAt ? ' (edytowany)' : ''}
             </Text>
           </Group>
+          {canReport && !editing && (
+            <ReportButton targetType="comment" targetId={comment.id} size="compact-xs" />
+          )}
         </Group>
 
         {editing ? (
@@ -110,14 +115,14 @@ function CommentRow({ comment, postId, currentUserId, isAdmin }) {
         {!editing && (isOwn || canDelete) && (
           <Group gap="xs">
             {isOwn && (
-              <Button size="compact-xs" variant="subtle" onClick={startEditing}>
+              <Button size="compact-xs" variant="default" onClick={startEditing}>
                 Edytuj
               </Button>
             )}
             {canDelete && !confirmDelete && (
               <Button
                 size="compact-xs"
-                variant="subtle"
+                variant="outline"
                 color="red"
                 onClick={() => setConfirmDelete(true)}
               >
