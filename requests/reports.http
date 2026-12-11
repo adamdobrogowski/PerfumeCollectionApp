@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:8080/api/v1
+# Konto zgłaszające: zwykły użytkownik (nie autor zgłaszanych treści).
+# Wklej id istniejących treści: recenzja i post INNEGO użytkownika, komentarz INNEGO użytkownika,
+# oraz własne: recenzja i post zgłaszającego. Id znajdziesz w GET /admin/reviews, GET /posts, GET /posts/{id}/comments.
+@reviewId = 0
+@ownReviewId = 0
+@postId = 0
+@ownPostId = 0
+@commentId = 0
+
+### 1. Wylogowanie (czyści sesję z poprzednich testów): oczekuję 204 lub 200
+POST {{baseUrl}}/auth/logout
+
+### 2. Zgłoszenie bez sesji: oczekuję 401
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": {{reviewId}}, "reason": "spam" }
+
+### 3. Logowanie zgłaszającego: oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+### 4. Zły rodzaj treści: oczekuję 400 z fields.targetType
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "user", "targetId": 1, "reason": "spam" }
+
+### 5. Zły identyfikator: oczekuję 400 z fields.targetId
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": "abc", "reason": "spam" }
+
+### 6. Zły powód: oczekuję 400 z fields.reason
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": 1, "reason": "nie-lubie" }
+
+### 7. Opis nie jest tekstem: oczekuję 400 z fields.details
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": 1, "reason": "spam", "details": 123 }
+
+### 8. Nieistniejąca recenzja: oczekuję 404 „Nie znaleziono recenzji.”
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": 2000000000, "reason": "spam" }
+
+### 9. Własna recenzja: oczekuję 403 „Nie możesz zgłosić własnej treści.”
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": {{ownReviewId}}, "reason": "spam" }
+
+### 10. Cudza recenzja z opisem: oczekuję 201 z id, targetType, targetId, reason, createdAt
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": {{reviewId}}, "reason": "offensive", "details": "Test zgłoszenia recenzji." }
+
+### 11. To samo ponownie: oczekuję 409 „Ta treść została już przez Ciebie zgłoszona.”
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "review", "targetId": {{reviewId}}, "reason": "spam" }
+
+### 12. Cudzy post bez opisu: oczekuję 201
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "post", "targetId": {{postId}}, "reason": "misleading" }
+
+### 13. Nieistniejący post: oczekuję 404 „Nie znaleziono posta.”
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "post", "targetId": 2000000000, "reason": "spam" }
+
+### 14. Własny post: oczekuję 403
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "post", "targetId": {{ownPostId}}, "reason": "spam" }
+
+### 15. Cudzy komentarz: oczekuję 201
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "comment", "targetId": {{commentId}}, "reason": "privacy" }
+
+### 16. Nieistniejący komentarz: oczekuję 404 „Nie znaleziono komentarza.”
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{ "targetType": "comment", "targetId": 2000000000, "reason": "spam" }

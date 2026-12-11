@@ -1,0 +1,45 @@
+@baseUrl = http://localhost:8080/api/v1
+# Wklej id zgłoszenia z odpowiedzi na test 5 (potrzebne w testach 8-10).
+@reportId = 0
+
+### 1. Logowanie zwykłym użytkownikiem (nie adminem): oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+### 2. Lista zgłoszeń jako zwykły użytkownik: oczekuję 403
+GET {{baseUrl}}/admin/reports
+
+### 3. Logowanie jako administrator: oczekuję 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+### 4. Zły limit: oczekuję 400
+GET {{baseUrl}}/admin/reports?limit=0
+
+### 5. Lista otwartych zgłoszeń: oczekuję 200, items z reason, details, reporter, target (type, body, author), total
+GET {{baseUrl}}/admin/reports
+
+### 6. Odrzucenie z błędnym id: oczekuję 400
+POST {{baseUrl}}/admin/reports/abc/dismiss
+
+### 7. Odrzucenie nieistniejącego zgłoszenia: oczekuję 404
+POST {{baseUrl}}/admin/reports/2000000000/dismiss
+
+### 8. Odrzucenie zgłoszenia: oczekuję 200, { id, status: "dismissed" }
+POST {{baseUrl}}/admin/reports/{{reportId}}/dismiss
+
+### 9. To samo ponownie (idempotencja): oczekuję 200
+POST {{baseUrl}}/admin/reports/{{reportId}}/dismiss
+
+### 10. Lista po odrzuceniu: oczekuję 200, zgłoszenia o tym id już nie ma, total mniejszy o 1
+GET {{baseUrl}}/admin/reports

@@ -71,4 +71,17 @@ function parseReviewListParams(query) {
     return { params: { q, limit: limit.value, offset: offset.value } };
 }
 
-module.exports = { escapeLikePattern, parseUserListParams, parseReviewListParams };
+function parseReportListParams(query) {
+    const limit = parseIntegerParam(query.limit, DEFAULT_LIMIT, 1, MAX_LIMIT, 'Limit');
+    if (limit.error) {
+        return { error: limit.error };
+    }
+    const offset = parseIntegerParam(query.offset, 0, 0, MAX_OFFSET, 'Offset');
+    if (offset.error) {
+        return { error: offset.error };
+    }
+
+    return { params: { limit: limit.value, offset: offset.value } };
+}
+
+module.exports = { escapeLikePattern, parseUserListParams, parseReviewListParams, parseReportListParams };

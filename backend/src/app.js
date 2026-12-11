@@ -20,6 +20,8 @@ const profilesRoutes = require("./routes/profiles");
 const followsRoutes = require("./routes/follows");
 const adminUsersRoutes = require("./routes/admin-users");
 const adminReviewsRoutes = require("./routes/admin-reviews");
+const reportsRoutes = require("./routes/reports");
+const adminReportsRoutes = require("./routes/admin-reports");
 
 const app = express();
 app.use(helmet());
@@ -31,6 +33,7 @@ app.use("/api/v1/perfumes", perfumeRoutes);
 app.use("/api/v1/shelf/stats", shelfStatsRoutes);
 app.use("/api/v1/shelf", shelfRoutes);
 app.use("/api/v1/perfume-notes", perfumeNotesRoutes);
+app.use("/api/v1/reports", reportsRoutes);
 app.use("/api/v1", catalogRoutes);
 app.use("/api/v1/discover", discoverRoutes);
 app.use("/api/v1/perfumes", blindBuyCheckRoutes);
@@ -44,6 +47,7 @@ app.use("/api/v1/profiles", profilesRoutes);
 app.use("/api/v1/profiles", followsRoutes)
 app.use("/api/v1/admin/users", adminUsersRoutes);
 app.use("/api/v1/admin/reviews", adminReviewsRoutes);
+app.use("/api/v1/admin/reports", adminReportsRoutes);
 
 app.get("/api/v1/health", (req, res) => {
   res.status(200).json({
