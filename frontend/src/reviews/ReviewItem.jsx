@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import { LEVEL_LABELS } from '../notes/noteRules.js'
 import ReviewStars from './ReviewStars.jsx'
 
-function ReviewItem({ review, own = false, busy = false, onEdit, onDelete }) {
-  const levels = [
+function ReviewItem({ review, own = false, busy = false, onEdit, onDelete, onAdminDelete }) {
+    const levels = [
     review.longevity !== null && `Trwałość: ${LEVEL_LABELS[review.longevity]}`,
     review.projection !== null && `Projekcja: ${LEVEL_LABELS[review.projection]}`,
   ].filter(Boolean)
@@ -23,6 +23,11 @@ function ReviewItem({ review, own = false, busy = false, onEdit, onDelete }) {
             <Badge variant="light" tt="none" fw={400}>
               Twoja recenzja
             </Badge>
+          )}
+          {onAdminDelete && (
+            <Button variant="subtle" color="red" size="xs" disabled={busy} onClick={onAdminDelete}>
+              Usuń jako administrator
+            </Button>
           )}
         </Group>
         <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>

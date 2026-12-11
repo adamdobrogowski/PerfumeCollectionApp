@@ -43,11 +43,10 @@ function App() {
             <Route path="/shelf" element={<ShelfPage />} />
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/profiles/:userId" element={<ProfilePage />} />    
-            <Route path="/settings" element={<SettingsPage />} />
+             <Route path="/profiles/:userId" element={<ProfilePage />} />
+            <Route path="/posts/:postId" element={<PostPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route element={<RequireAdmin />}>
-            <Route path="/posts/:postId" element={<PostPage />} />
               <Route path="/admin" element={<AdminPage />} />
             </Route>
           </Route>
