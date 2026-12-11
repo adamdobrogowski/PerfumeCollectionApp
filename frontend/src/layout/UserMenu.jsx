@@ -1,9 +1,14 @@
-import { Avatar, Menu, UnstyledButton, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
+import { Avatar, Box, Menu, Text, UnstyledButton, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { Link } from 'react-router'
 import { useCurrentUser } from '../auth/useCurrentUser.js'
 import { useLogout } from '../auth/useLogout.js'
 import AppIcon from './icons.jsx'
 import classes from './Nav.module.css'
+
+function getAvatarLetter(user) {
+  const source = user.displayName ?? user.email
+  return source.match(/[A-Za-z0-9]/)?.[0].toUpperCase() ?? '?'
+}
 
 function UserMenu() {
   const { data: user } = useCurrentUser()
@@ -17,12 +22,23 @@ function UserMenu() {
       <Menu.Target>
         <UnstyledButton className={classes.avatarButton} aria-label="Menu użytkownika">
           <Avatar size={40} radius="xl" color="bronze" variant="filled">
-            {user.email[0].toUpperCase()}
+            {getAvatarLetter(user)}
           </Avatar>
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>{user.email}</Menu.Label>
+        {user.displayName ? (
+          <Box px="sm" py={6}>
+            <Text size="sm" fw={600} truncate>
+              {user.displayName}
+            </Text>
+            <Text size="xs" c="dimmed" truncate>
+              {user.email}
+            </Text>
+          </Box>
+        ) : (
+          <Menu.Label>{user.email}</Menu.Label>
+        )}
         <Menu.Item component={Link} to="/settings" leftSection={<AppIcon name="settings" size={16} />}>
           Ustawienia konta
         </Menu.Item>

@@ -1,8 +1,6 @@
 const { getPool } = require('../db');
 const { SESSION_COOKIE_NAME } = require('./session');
 
-// Wczytuje zalogowanego użytkownika z bazy i zapisuje go w req.user.
-// Zapytanie przy każdym żądaniu sprawia, że blokada lub usunięcie konta działają od razu.
 async function requireAuth(req, res, next) {
     const userId = req.session.userId;
     if (!userId) {
@@ -11,9 +9,8 @@ async function requireAuth(req, res, next) {
 
     let user;
     try {
-        // LEFT JOIN, zeby brak wiersza profilu nie wylogowywal uzytkownika (profil powstaje razem z kontem).
         const result = await getPool().query(
-            `SELECT u.user_id, u.email, u.role, u.blocked_at,
+            `SELECT u.user_id, u.email, u.role, u.blocked_at, p.display_name,
                     (p.onboarding_completed_at IS NOT NULL) AS onboarding_completed
                FROM users u
                LEFT JOIN user_profiles p ON p.user_id = u.user_id
@@ -37,8 +34,10 @@ async function requireAuth(req, res, next) {
         userId: user.user_id,
         email: user.email,
         role: user.role,
+        displayName: user.display_name,
         onboardingCompleted: user.onboarding_completed,
-    };    return next();
+    };
+    return next();
 }
 
 function checkAdminRole(req, res, next) {
